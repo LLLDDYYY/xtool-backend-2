@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<!-- saved from url=(0050)http://127.0.0.1:3003/index.v2026-04-29-final.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XTOOL 激光预览工具</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000000;
+      color: #e2e2e2;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      height: 72px;
+      background: #0a0a0a;
+      border-bottom: 1px solid #1e1e1e;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #28be44;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    header h1 .title-main {
+      display: flex;
+      align-items: center;
+      color: #28be44;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    header h1 .header-logo {
+      height: 52px;
+      width: auto;
+      object-fit: contain;
+      margin-left: 12px;
+      vertical-align: middle;
+    }
+
+    header h1 .title-sub {
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    header h1 .tagline-area {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      white-space: nowrap;
+    }
+
+    header h1 .tagline-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    header h1 .tagline-icon {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    header h1 .tagline-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    header h1 .tagline-main-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e2e2;
+      white-space: nowrap;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    header h1 .tagline-sub-text {
+      font-size: 11px;
+      color: #6e7a80;
+      white-space: nowrap;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    header h1 .accuracy {
+      position: absolute;
+      right: 24px;
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+      flex-shrink: 0;
+    }
+
+    header h1 .accuracy-label {
+      color: #28be44;
+    }
+
+    header h1 .accuracy-value {
+      color: #FFFFFF;
+    }
+
+    /* ===== MAIN ===== */
+    main {
+      flex: 1;
+      display: flex;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    /* ===== COLUMN 1: Workflow Steps ===== */
+    .col1 {
+      width: 220px;
+      flex-shrink: 0;
+      background: #0d0d0d;
+      border-right: 1px solid #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 14px 14px 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-num {
+      font-size: 12px;
+      color: #6e7a80;
+      margin-bottom: 3px;
+      letter-spacing: 0.5px;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #e2e2e2;
+      margin-bottom: 5px;
+    }
+
+    .step-desc {
+      font-size: 12px;
+      color: #6e7a80;
+      line-height: 1.4;
+    }
+
+    .col1-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px 4px;
+      margin-top: auto;
+    }
+
+    .col1-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('F系列机器展示_3 3.png');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 85%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 85%);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== COLUMN 2: Center ===== */
+    .col2 {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .c2-row {
+      display: flex;
+    }
+
+    .c2-row-1 {
+      flex: 1.4;
+      border-bottom: 1px solid #1e1e1e;
+      min-height: 0;
+    }
+
+    .c2-row-2 {
+      height: 48px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #1e1e1e;
+    }
+
+    .c2-row-3 {
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 0 20px;
+    }
+
+    .three-panel {
+      flex: 1;
+      display: flex;
+    }
+
+    .panel {
+      flex: 1;
+      background: #0d0d0d;
+      border-right: 1px solid #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .panel:last-child {
+      border-right: none;
+    }
+
+    .panel-label {
+      font-size: 13px;
+      color: #6e7a80;
+      text-align: center;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    .panel-label .trash-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #6e7a80;
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .panel-label .trash-btn:hover {
+      color: #ff7245;
+    }
+
+    .panel-label .trash-btn.visible {
+      display: inline;
+    }
+
+    .panel-box {
+      flex: 1;
+      background: #141414;
+      border: 1px dashed #2a2a2a;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .panel-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .panel-placeholder {
+      font-size: 11px;
+      color: #3a3a3a;
+    }
+
+    /* Upload panel */
+    .upload-box {
+      width: 100%;
+      flex: 1;
+      background: #141414;
+      border: 1px dashed #2a2a2a;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+      transition: border-color 0.15s;
+    }
+
+    .upload-box:hover {
+      border-color: #28be44;
+    }
+
+    .upload-box.drag-over {
+      border-color: #28be44;
+      background: #1a1a1a;
+    }
+
+    .upload-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .upload-hint {
+      font-size: 11px;
+      color: #3a3a3a;
+      text-align: center;
+    }
+
+    .upload-hint span {
+      color: #28be44;
+    }
+
+    #uploadInput {
+      display: none;
+    }
+
+    .param-row {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      border-right: 1px solid #1e1e1e;
+      gap: 8px;
+    }
+
+    .param-row:last-child {
+      border-right: none;
+    }
+
+    .param-label {
+      font-size: 13px;
+      color: #6e7a80;
+      white-space: nowrap;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    .param-value {
+      font-size: 14px;
+      color: #e2e2e2;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 4px;
+      padding: 3px 8px;
+      flex: 1;
+      text-align: center;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    .btn {
+      height: 36px;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0 24px;
+      transition: opacity 0.15s;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+
+    .btn-green {
+      background: #28be44;
+      color: #000;
+    }
+
+    .btn-orange {
+      background: #ff7245;
+      color: #000;
+    }
+
+    /* ===== COLUMN 3: Right Params ===== */
+    .col3 {
+      width: 260px;
+      flex-shrink: 0;
+      background: #0d0d0d;
+      border-left: 1px solid #1e1e1e;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .col3-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('社媒全家福+P3 +F2+F2 UV.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,0,0,1) 20%, rgba(0,0,0,0) 80%);
+      opacity: 0.35;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .col3-bg.faded {
+      opacity: 0.08;
+    }
+
+    .c3-section {
+      border-bottom: 1px solid #1e1e1e;
+      padding: 10px 16px;
+      flex-shrink: 0;
+    }
+
+    .c3-section:last-child {
+      border-bottom: none;
+    }
+
+    .c3-section.hidden {
+      display: none;
+    }
+
+    .c3-section-title {
+      font-size: 13px;
+      color: #6e7a80;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    .c3-section-title.green {
+      color: #28be44;
+    }
+
+    /* Machine select */
+    select {
+      width: 100%;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      color: #e2e2e2;
+      font-size: 14px;
+      padding: 8px 12px;
+      appearance: none;
+      cursor: pointer;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #28be44;
+    }
+
+    /* Effect type select */
+    .effect-type-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .effect-type-btn {
+      height: 30px;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      background: #141414;
+      color: #FFFFFF;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    .effect-type-btn.active {
+      border-color: #28be44;
+      background: #1a2e1a;
+      color: #28be44;
+    }
+
+    /* Param list */
+    .param-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .param-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .param-item .param-name {
+      font-size: 14px;
+      color: #e2e2e2;
+      white-space: nowrap;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+    }
+
+    .param-item .param-val {
+      font-size: 14px;
+      color: #cdeecd;
+      font-family: 'Segoe UI Rounded', 'Segoe UI', sans-serif;
+      white-space: nowrap;
+    }
+
+    /* AI recommended图纸 type */
+    .ai-drawing-types {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ai-drawing-type {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .ai-drawing-type:hover {
+      border-color: #3a3a3a;
+    }
+
+    .ai-drawing-type.selected {
+      border-color: #28be44;
+      background: #1a2e1a;
+    }
+
+    .ai-drawing-type .type-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      background: #1e1e1e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .ai-drawing-type.selected .type-icon {
+      background: #28be44;
+      color: #000;
+    }
+
+    .ai-drawing-type .type-info {
+      flex: 1;
+    }
+
+    .ai-drawing-type .type-name {
+      font-size: 12px;
+      color: #e2e2e2;
+    }
+
+    .ai-drawing-type .type-desc {
+      font-size: 10px;
+      color: #6e7a80;
+      margin-top: 1px;
+    }
+
+    .ai-drawing-type .check {
+      font-size: 14px;
+      color: #28be44;
+      display: none;
+    }
+
+    .ai-drawing-type.selected .check {
+      display: block;
+    }
+
+
+    /* Lightbox modal */
+    #lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+
+    #lightbox.show {
+      display: flex;
+    }
+
+    #lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    #lightbox .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      color: #e2e2e2;
+      font-size: 28px;
+      cursor: pointer;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <h1>
+      <span class="title-main">XTOOL <span class="title-sub">激光预览工具</span> <img src="Untitled.svg" alt="" class="header-logo">
+      <span class="tagline-area">
+        <span class="tagline-item">
+          <span class="tagline-icon">🎯</span>
+          <span class="tagline-lines">
+            <span class="tagline-main-text">高精度仿真</span>
+            <span class="tagline-sub-text">准确率≥95%</span>
+          </span>
+        </span>
+        <span class="tagline-item">
+          <span class="tagline-icon">✨</span>
+          <span class="tagline-lines">
+            <span class="tagline-main-text">AI智能设计</span>
+            <span class="tagline-sub-text">自动匹配最佳效果</span>
+          </span>
+        </span>
+        <span class="tagline-item">
+          <span class="tagline-icon">⚡</span>
+          <span class="tagline-lines">
+            <span class="tagline-main-text">高效提效</span>
+            <span class="tagline-sub-text">节省80%设计时间</span>
+          </span>
+        </span>
+        <span class="tagline-item">
+          <span class="tagline-icon">⚙️</span>
+          <span class="tagline-lines">
+            <span class="tagline-main-text">xtool专属优化</span>
+            <span class="tagline-sub-text">完美适配设备参数</span>
+          </span>
+        </span>
+      </span>
+    </h1>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- COL 1: Drawing Type Selection -->
+    <div class="col1">
+      <div class="col1-bg" id="col1Bg"></div>
+      <div style="font-size:13px;color:#6e7a80;margin-bottom:10px;letter-spacing:0.5px;font-family:'Segoe UI Rounded','Segoe UI',sans-serif;">图纸类型选择</div>
+      <div class="ai-drawing-type" data-type="vector" id="typeVector">
+        <div class="type-icon">⬡</div>
+        <div class="type-info">
+          <div class="type-name">矢量图 Vector</div>
+          <div class="type-desc">DXF, SVG</div>
+        </div>
+        <div class="check">✓</div>
+      </div>
+      <div class="ai-drawing-type" data-type="jarvis" id="typeJarvis">
+        <div class="type-icon">◈</div>
+        <div class="type-info">
+          <div class="type-name">Jarvis位图 Jarvis Bitmap</div>
+          <div class="type-desc">PNG, JPG, JPEG, BMP,<br>WEBP, TIF, TIFF, GIF</div>
+        </div>
+        <div class="check">✓</div>
+      </div>
+      <div class="ai-drawing-type" data-type="depth" data-machines="F2U UV" id="typeDepth">
+        <div class="type-icon">▲</div>
+        <div class="type-info">
+          <div class="type-name">浮雕深度图</div>
+          <div class="type-desc">PNG, JPG, JPEG, BMP,<br>WEBP, TIF, TIFF, GIF</div>
+        </div>
+        <div class="check">✓</div>
+      </div>
+      <div class="col1-logo">
+        <img src="xTool_Logo_Color_White.png" alt="xTool Logo" style="width:188px;height:auto;max-height:60px;object-fit:contain;flex-shrink:0;">
+      </div>
+    </div>
+
+    <!-- COL 2: Center -->
+    <div class="col2">
+
+      <!-- Row 1: Three panels -->
+      <div class="c2-row c2-row-1">
+        <div class="three-panel">
+          <!-- Upload panel -->
+          <div class="panel">
+            <div class="panel-label">
+              上传产品图
+              <button class="trash-btn" id="trashBtn" title="清除图片">🗑</button>
+            </div>
+            <div class="upload-box" id="uploadBox">
+              <div id="uploadPlaceholder">
+                <div class="upload-hint">点击或拖拽上传图片</div>
+              </div>
+              <img id="previewImg" src="" alt="" style="display:none">
+              <canvas id="cropCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair;display:none;"></canvas>
+            </div>
+            <input type="file" id="uploadInput" accept="image/*">
+          </div>
+          <!-- AI recommended drawings -->
+          <div class="panel">
+            <div class="panel-label">
+              AI 推荐图纸
+              <button class="trash-btn visible" id="btnRefreshDrawing" title="换一张" onclick="fetchDrawingPreview()">⟳</button>
+            </div>
+            <div class="panel-box" id="aiDrawingBox">
+              <span class="panel-placeholder">图纸类型已在左侧选择</span>
+            </div>
+          </div>
+          <!-- Preview panel -->
+          <div class="panel">
+            <div class="panel-label">
+              <button class="btn btn-primary btn-sm" id="btnGeneratePreview" onclick="generatePreview()">🎨 生成预览效果图</button>
+            </div>
+            <div class="panel-box" id="previewBox">
+              <span class="panel-placeholder">点击上方按钮生成预览效果</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Params -->
+      <div class="c2-row c2-row-2">
+        <div class="param-row">
+          <span class="param-label">材质种类</span>
+          <div class="param-value" id="materialValue">—</div>
+        </div>
+        <div class="param-row">
+          <span class="param-label">AI推荐图纸</span>
+          <div class="param-value" id="aiDrawingValue"></div>
+        </div>
+      </div>
+
+      <!-- Row 3: Buttons -->
+      <div class="c2-row c2-row-3">
+        <button class="btn btn-green" onclick="exportPreview()">导出效果图</button>
+        <button class="btn btn-orange" id="btnExportDrawing" onclick="exportCurrentDrawing()">导出加工图纸</button>
+      </div>
+    </div>
+
+    <!-- COL 3: Right Params -->
+    <div class="col3">
+      <div class="col3-bg" id="col3Bg"></div>
+
+      <!-- Machine Select -->
+      <div class="c3-section">
+        <div class="c3-section-title green">机器选择</div>
+        <select id="machineSelect" onchange="onFrontendMachineChange()">
+          <option value="F2U UV">xTool F2 Ultra UV</option>
+          <option value="xTool M2">xTool M2</option>
+        </select>
+      </div>
+
+      <!-- Material Select -->
+      <div class="c3-section">
+        <div class="c3-section-title">材质选择</div>
+        <select id="materialSelect">
+          <option value="">— 材质选择 —</option>
+        </select>
+      </div>
+
+      <!-- Effect Type -->
+      <div class="c3-section hidden" id="sectionEffectType">
+        <div class="c3-section-title">效果类型</div>
+        <div class="effect-type-options" id="effectTypeOptions">
+          <button class="effect-type-btn" id="btnRefParams">参考参数</button>
+          <button class="effect-type-btn" id="btnShallow">浅度效果</button>
+          <button class="effect-type-btn" id="btnDeep">深度效果</button>
+        </div>
+      </div>
+
+      <!-- Recommended Params -->
+      <div class="c3-section hidden" id="sectionRecommend">
+        <div class="c3-section-title">参考参数</div>
+        <div class="param-list"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // ===== Image Upload =====
+    const uploadBox = document.getElementById('uploadBox');
+    const uploadInput = document.getElementById('uploadInput');
+    const previewImg = document.getElementById('previewImg');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const trashBtn = document.getElementById('trashBtn');
+    const aiDrawingValue = document.getElementById('aiDrawingValue');
+
+    let clickTimer = null;
+    uploadBox.addEventListener('click', (e) => {
+      if (e.detail === 2) return;
+      // After upload: clicking the box does nothing until trash clears it
+      if (previewImg.src && previewImg.style.display !== 'none') return;
+      clickTimer = setTimeout(() => {
+        uploadInput.click();
+        clickTimer = null;
+      }, 250);
+    });
+
+    uploadBox.addEventListener('dblclick', (e) => {
+      clearTimeout(clickTimer);
+      clickTimer = null;
+      const img = previewImg;
+      if (img && img.src) openLightbox(img.src);
+    });
+
+    uploadBox.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadBox.classList.add('drag-over');
+    });
+
+    uploadBox.addEventListener('dragleave', () => {
+      uploadBox.classList.remove('drag-over');
+    });
+
+    uploadBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadBox.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        loadImage(file);
+      }
+    });
+
+    uploadInput.addEventListener('change', () => {
+      const file = uploadInput.files[0];
+      if (file) loadImage(file);
+    });
+
+    function loadImage(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewImg.style.display = 'block';
+        uploadPlaceholder.style.display = 'none';
+        trashBtn.classList.add('visible');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Material select change → update recognizedMaterial and refetch drawing
+
+    function fetchDrawingPreview() {
+      if (!currentType || !recognizedMaterial) return;
+      const typeMap = { vector: 'vector', jarvis: 'bitmap', depth: 'depth' };
+      const apiType = typeMap[currentType];
+      if (!apiType) return;
+      fetch(`/api/drawings/${apiType}`)
+        .then(r => r.json())
+        .then(drawings => {
+          if (drawings.length === 0) return;
+          const sample = drawings[Math.floor(Math.random() * drawings.length)];
+          const aiDrawingBox = document.getElementById('aiDrawingBox');
+          aiDrawingBox.innerHTML = `<img src="/public${sample.filepath}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />`;
+          currentDrawing = sample;
+        })
+        .catch(() => {});
+    }
+
+    function exportCurrentDrawing() {
+      if (!currentDrawing) {
+        alert('请先选择图纸类型并等待AI推荐图纸加载');
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = '/public' + currentDrawing.filepath;
+      link.download = currentDrawing.filename || 'drawing';
+      link.target = '_blank';
+      link.click();
+    }
+
+    function exportPreview() {
+      const previewBox = document.getElementById('previewBox');
+      const img = previewBox.querySelector('img');
+      if (!img) {
+        alert('请先生成预览效果图');
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = img.src;
+      link.download = 'preview-' + Date.now() + '.png';
+      link.target = '_blank';
+      link.click();
+    }
+
+    // ===== Generate Preview (3-layer composite) =====
+    async function generatePreview() {
+      const previewBox = document.getElementById('previewBox');
+      console.log('generatePreview called', { recognizedMaterial, currentType, currentDrawing, previewImgSrc: previewImg.src });
+
+      if (!recognizedMaterial || !currentType || !currentDrawing) {
+        previewBox.innerHTML = '<span class="panel-placeholder">请先上传产品图、选择图纸类型并等待图纸加载</span>';
+        return;
+      }
+
+      previewBox.innerHTML = '<span class="panel-placeholder">处理中，请稍候…</span>';
+
+      try {
+        const [productImg, drawingImg, refImg] = await Promise.all([
+          loadImageElement(previewImg.src),
+          loadImageElement('/public' + currentDrawing.filepath),
+          loadSampleRefImage(currentEffectType || 'ref')
+        ]);
+
+        if (!refImg) {
+          previewBox.innerHTML = '<span class="panel-placeholder">当前材质无参考雕刻图</span>';
+          return;
+        }
+
+        const W = productImg.naturalWidth || productImg.width;
+        const H = productImg.naturalHeight || productImg.height;
+        const drawW = drawingImg.naturalWidth || drawingImg.width;
+        const drawH = drawingImg.naturalHeight || drawingImg.height;
+        const refW = refImg.naturalWidth || refImg.width;
+        const refH = refImg.naturalHeight || refImg.height;
+
+        const scale = 2;
+
+        // Ensure drawing is at least as large as product (preserving aspect ratio)
+        const drawScale = Math.max(W / drawW, H / drawH, 1);
+        const drawW2 = drawW * drawScale * scale;
+        const drawH2 = drawH * drawScale * scale;
+
+        // Canvas size = max of product (2x), drawing (scaled), reference
+        const CW = Math.max(W * scale, drawW2, refW);
+        const CH = Math.max(H * scale, drawH2, refH);
+
+        // Drawing position (centered, scaled to match product size, then 2x)
+        const dx = (CW - drawW2) / 2;
+        const dy = (CH - drawH2) / 2;
+
+        // Tiled product (2x, mirror-tiled so adjacent tiles match at edges)
+        const prodLayer = document.createElement('canvas');
+        prodLayer.width = CW;
+        prodLayer.height = CH;
+        const pctx = prodLayer.getContext('2d');
+        const pw = W * scale, ph = H * scale;
+        for (let ty = 0; ty < CH; ty += ph) {
+          const rowFlip = Math.floor(ty / ph) % 2 === 1;
+          for (let tx = 0; tx < CW; tx += pw) {
+            const colFlip = Math.floor(tx / pw) % 2 === 1;
+            const sx = colFlip ? -1 : 1;
+            const sy = rowFlip ? -1 : 1;
+            pctx.save();
+            pctx.translate(tx + (sx < 0 ? pw : 0), ty + (sy < 0 ? ph : 0));
+            pctx.scale(sx, sy);
+            pctx.drawImage(productImg, 0, 0, pw, ph);
+            pctx.restore();
+          }
+        }
+
+        // --- Tiled reference layer (shared by all types) ---
+        const refLayer = document.createElement('canvas');
+        refLayer.width = CW;
+        refLayer.height = CH;
+        const rctx = refLayer.getContext('2d');
+        for (let ry = 0; ry < CH; ry += refH) {
+          const rowFlip = Math.floor(ry / refH) % 2 === 1;
+          for (let rx = 0; rx < CW; rx += refW) {
+            const colFlip = Math.floor(rx / refW) % 2 === 1;
+            const sx = colFlip ? -1 : 1;
+            const sy = rowFlip ? -1 : 1;
+            rctx.save();
+            rctx.translate(rx + (sx < 0 ? refW : 0), ry + (sy < 0 ? refH : 0));
+            rctx.scale(sx, sy);
+            rctx.drawImage(refImg, 0, 0, refW, refH);
+            rctx.restore();
+          }
+        }
+
+        // =============================================
+        // DEPTH TYPE: 立体浮雕渲染
+        // =============================================
+        if (currentType === 'depth') {
+          // --- Coordinate system: full product resolution (no 2x), like vector & bitmap ---
+          const R_CW = W;
+          const R_CH = H;
+
+          // --- Get crop rect (same as vector & bitmap) ---
+          const crop = getCropRect();
+          const hasCrop = crop && crop.iw > 0 && crop.ih > 0;
+
+          // --- Extract actual depth map content bounds (same content extraction as vector/bitmap) ---
+          const tmpCanvas = document.createElement('canvas');
+          tmpCanvas.width = drawW;
+          tmpCanvas.height = drawH;
+          const tmpCtx = tmpCanvas.getContext('2d');
+          tmpCtx.drawImage(drawingImg, 0, 0);
+          const tmpData = tmpCtx.getImageData(0, 0, drawW, drawH).data;
+          let sX1 = drawW, sY1 = drawH, sX2 = 0, sY2 = 0;
+          for (let y = 0; y < drawH; y++) {
+            for (let x = 0; x < drawW; x++) {
+              if (tmpData[(y * drawW + x) * 4 + 3] > 10) {
+                if (x < sX1) sX1 = x;
+                if (y < sY1) sY1 = y;
+                if (x > sX2) sX2 = x;
+                if (y > sY2) sY2 = y;
+              }
+            }
+          }
+          const sW = sX2 - sX1;
+          const sH = sY2 - sY1;
+          console.log('[DEBUG] DEPTH crop=' + JSON.stringify(crop) + ' | sW=' + sW + ' sH=' + sH);
+
+          // --- Build cropped depth map ---
+          const contentData = tmpCtx.getImageData(sX1, sY1, sW, sH);
+          const croppedDepth = document.createElement('canvas');
+          croppedDepth.width = sW;
+          croppedDepth.height = sH;
+          const cctx = croppedDepth.getContext('2d');
+          cctx.putImageData(contentData, 0, 0);
+
+          // --- Scale and position depth map (fit inside crop box, proportional, 1.15x zoom) ---
+          let dx, dy, drawW2, drawH2;
+          if (hasCrop) {
+            const ratioW = crop.iw / sW;
+            const ratioH = crop.ih / sH;
+            const fillScale = Math.min(ratioW, ratioH) * 1.15;
+            drawW2 = sW * fillScale;
+            drawH2 = sH * fillScale;
+            dx = crop.ix + (crop.iw - drawW2) / 2;
+            dy = crop.iy + (crop.ih - drawH2) / 2 + crop.ih * 0.40;
+          } else {
+            const drawScale = Math.min(R_CW / sW, R_CH / sH) * 1.15;
+            drawW2 = sW * drawScale;
+            drawH2 = sH * drawScale;
+            dx = (R_CW - drawW2) / 2;
+            dy = (R_CH - drawH2) / 2;
+          }
+          console.log('[DEBUG] DEPTH drawing at dx=' + dx.toFixed(1) + ' dy=' + dy.toFixed(1) + ' size=' + drawW2.toFixed(1) + 'x' + drawH2.toFixed(1));
+
+          // --- Product layer: single image, no tiling, at full resolution ---
+          const prodL = document.createElement('canvas');
+          prodL.width = R_CW;
+          prodL.height = R_CH;
+          const pctx2 = prodL.getContext('2d');
+          pctx2.drawImage(productImg, 0, 0, R_CW, R_CH);
+
+          // --- Reference layer: tiled only within drawing bounds (clipped) ---
+          const refL = document.createElement('canvas');
+          refL.width = R_CW;
+          refL.height = R_CH;
+          const rctxL = refL.getContext('2d');
+          rctxL.save();
+          rctxL.rect(dx, dy, drawW2, drawH2);
+          rctxL.clip();
+          for (let ry = dy; ry < dy + drawH2; ry += refH) {
+            for (let rx = dx; rx < dx + drawW2; rx += refW) {
+              rctxL.drawImage(refImg, rx, ry, refW, refH);
+            }
+          }
+          rctxL.restore();
+
+          // --- Build depth canvas: cropped depth drawn at (dx,dy) scaled to fill position ---
+          const depthCanvas = document.createElement('canvas');
+          depthCanvas.width = R_CW;
+          depthCanvas.height = R_CH;
+          const dctx = depthCanvas.getContext('2d');
+          dctx.drawImage(croppedDepth, dx, dy, drawW2, drawH2);
+          const depthW = R_CW;
+          const depthH = R_CH;
+          const depthRaw = dctx.getImageData(0, 0, depthW, depthH);
+          const dpx = depthRaw.data;
+
+          // --- Compute grayscale from depth pixels only in drawing bounds ---
+          const gray = new Float32Array(depthW * depthH);
+          let dMin = 255, dMax = 0;
+          const x0 = Math.max(0, Math.round(dx));
+          const x1 = Math.min(depthW, Math.round(dx + drawW2));
+          const y0 = Math.max(0, Math.round(dy));
+          const y1 = Math.min(depthH, Math.round(dy + drawH2));
+          for (let py = y0; py < y1; py++) {
+            for (let px = x0; px < x1; px++) {
+              const idx = py * depthW + px;
+              const val = dpx[idx * 4];
+              gray[idx] = val;
+              if (val < dMin) dMin = val;
+              if (val > dMax) dMax = val;
+            }
+          }
+          const range = dMax - dMin || 1;
+          const stretched = new Float32Array(depthW * depthH);
+          // Initialize to 0 (transparent) outside drawing area; compute only inside
+          for (let i = 0; i < stretched.length; i++) { stretched[i] = 0; }
+          for (let py = y0; py < y1; py++) {
+            for (let px = x0; px < x1; px++) {
+              const idx = py * depthW + px;
+              const val = dpx[idx * 4];
+              stretched[idx] = (val - dMin) / range * 255;
+            }
+          }
+
+          // --- Sobel edge detection (only within drawing bounds) ---
+          const edgeMap = new Float32Array(depthW * depthH);
+          for (let py = Math.max(1, y0); py < Math.min(depthH - 1, y1); py++) {
+            for (let px = Math.max(1, x0); px < Math.min(depthW - 1, x1); px++) {
+              const gx = -stretched[(py-1)*depthW+(px-1)] + stretched[(py-1)*depthW+(px+1)]
+                        -2*stretched[py*depthW+(px-1)]      + 2*stretched[py*depthW+(px+1)]
+                        -stretched[(py+1)*depthW+(px-1)]   + stretched[(py+1)*depthW+(px+1)];
+              const gy = -stretched[(py-1)*depthW+(px-1)] - 2*stretched[(py-1)*depthW+px] - stretched[(py-1)*depthW+(px+1)]
+                        +stretched[(py+1)*depthW+(px-1)]  + 2*stretched[(py+1)*depthW+px]  + stretched[(py+1)*depthW+(px+1)];
+              edgeMap[py*depthW+px] = Math.sqrt(gx*gx + gy*gy);
+            }
+          }
+
+          // Normalise edge map
+          let eMax = 0;
+          for (let i = 0; i < edgeMap.length; i++) { if (edgeMap[i] > eMax) eMax = edgeMap[i]; }
+          const eRange = eMax || 1;
+          const edgeNorm = new Float32Array(edgeMap.length);
+          for (let i = 0; i < edgeMap.length; i++) edgeNorm[i] = edgeMap[i] / eRange;
+
+          // --- Normal map from gradient (only within drawing bounds) ---
+          const normMapX = new Float32Array(depthW * depthH);
+          const normMapY = new Float32Array(depthW * depthH);
+          for (let py = Math.max(1, y0); py < Math.min(depthH - 1, y1); py++) {
+            for (let px = Math.max(1, x0); px < Math.min(depthW - 1, x1); px++) {
+              const idx = py * depthW + px;
+              const gx = (stretched[(py-1)*depthW+(px+1)] - stretched[(py-1)*depthW+(px-1)]
+                       + 2*(stretched[py*depthW+(px+1)]     - stretched[py*depthW+(px-1)])
+                       + stretched[(py+1)*depthW+(px+1)]   - stretched[(py+1)*depthW+(px-1)]) / 8;
+              const gy = (stretched[(py+1)*depthW+(px-1)] - stretched[(py-1)*depthW+(px-1)]
+                       + 2*(stretched[(py+1)*depthW+px]   - stretched[(py-1)*depthW+px])
+                       + stretched[(py+1)*depthW+(px+1)] - stretched[(py-1)*depthW+(px+1)]) / 8;
+              normMapX[idx] = -gx;
+              normMapY[idx] = -gy;
+            }
+          }
+
+          // --- Blinn-Phong lighting ---
+          const depthScale = 1.5;
+          const lightAzimuth = Math.PI / 4;
+          const lightElev = Math.PI / 5;
+          const Lx = Math.cos(lightElev) * Math.sin(lightAzimuth);
+          const Ly = Math.cos(lightElev) * Math.cos(lightAzimuth);
+          const Lz = Math.sin(lightElev);
+          const ambient = 0.25;
+          const diffuse = 0.75;
+          const specPow = 48;
+          const specInt = 0.35;
+
+          const litCanvas = document.createElement('canvas');
+          litCanvas.width = depthW;
+          litCanvas.height = depthH;
+          const lctx = litCanvas.getContext('2d');
+          const litBuf = lctx.createImageData(depthW, depthH);
+          const lb = litBuf.data;
+          // Initialize all pixels to transparent (outside drawing area = transparent)
+          for (let i = 0; i < lb.length; i++) { lb[i] = 0; lb[i+1] = 0; lb[i+2] = 0; lb[i+3] = 0; }
+
+          for (let py = y0; py < y1; py++) {
+            for (let px = x0; px < x1; px++) {
+              const idx = py * depthW + px;
+              const i4 = idx * 4;
+
+              const edge = edgeNorm[idx];
+              let nx = normMapX[idx];
+              let ny = normMapY[idx];
+              const nz = depthScale;
+              const nLen = Math.sqrt(nx*nx + ny*ny + nz*nz);
+              nx /= nLen; ny /= nLen; const nz2 = nz / nLen;
+
+              const diff = Math.max(0, nx*Lx + ny*Ly + nz2*Lz) * diffuse;
+              const vx = 0, vy = 0, vz = 1;
+              const hx = Lx + vx, hy = Ly + vy, hz = Lz + vz;
+              const hLen = Math.sqrt(hx*hx + hy*hy + hz*hz);
+              const spec = Math.pow(Math.max(0, (nx*hx + ny*hy + nz2*hz) / hLen), specPow) * specInt;
+
+              const depthBright = 0.5 + 0.5 * (stretched[idx] / 255);
+              const edgeShadow = 1.0 - edge * 0.8;
+              const brightness = (ambient + diff * depthBright) * edgeShadow + spec;
+              const v = Math.min(255, Math.max(0, brightness * 255)) | 0;
+              lb[i4] = v; lb[i4+1] = v; lb[i4+2] = v; lb[i4+3] = 255;
+            }
+          }
+          lctx.putImageData(litBuf, 0, 0);
+
+          // --- Build engraved layer: litCanvas drawn directly (source-over, outside bounds stays white) ---
+          const engCanvas = document.createElement('canvas');
+          engCanvas.width = R_CW;
+          engCanvas.height = R_CH;
+          const ectx = engCanvas.getContext('2d');
+          ectx.drawImage(litCanvas, 0, 0);
+          const engData = ectx.getImageData(0, 0, R_CW, R_CH);
+          ectx.putImageData(engData, 0, 0);
+
+          // --- Build depth mask: cropped depth at (dx,dy) ---
+          const dmCanvas = document.createElement('canvas');
+          dmCanvas.width = R_CW;
+          dmCanvas.height = R_CH;
+          const dmCtx = dmCanvas.getContext('2d');
+          // Fill with white first (outside drawing bounds = white = transparent in mask)
+          dmCtx.fillStyle = '#ffffff';
+          dmCtx.fillRect(0, 0, R_CW, R_CH);
+          dmCtx.drawImage(croppedDepth, dx, dy, drawW2, drawH2);
+          const dmData = dmCtx.getImageData(0, 0, R_CW, R_CH);
+          const dmPx = dmData.data;
+          for (let i = 0; i < dmPx.length; i += 4) {
+            const a = 255 - dmPx[i];
+            dmPx[i] = 0; dmPx[i+1] = 0; dmPx[i+2] = 0; dmPx[i+3] = a;
+          }
+          dmCtx.putImageData(dmData, 0, 0);
+
+          // --- Composite: product → engraved → depthMask ---
+          const depthComposite = document.createElement('canvas');
+          depthComposite.width = R_CW;
+          depthComposite.height = R_CH;
+          const rctx2 = depthComposite.getContext('2d');
+          rctx2.drawImage(prodL, 0, 0);
+          rctx2.drawImage(engCanvas, 0, 0);
+          rctx2.drawImage(dmCanvas, 0, 0);
+
+          const resultUrl2 = depthComposite.toDataURL('image/png');
+          previewBox.innerHTML = `<img src="${resultUrl2}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;filter:brightness(1.3) contrast(0.8);" onclick="openLightbox(this.src)" />`;
+          return;
+        }
+        // =============================================
+        // BITMAP TYPE: pixel-wise blend with embossed lighting on dark areas
+        // Dark gray areas → engraved/carved look (Blinn-Phong shading from grayscale gradient)
+        // Light areas     → product shows through, flat
+        // =============================================
+        if (currentType === 'jarvis') {
+          // --- Coordinate system: full product resolution (no 2x), like vector ---
+          const B_CW = W;
+          const B_CH = H;
+
+          // --- Get crop rect (same as vector) ---
+          const crop = getCropRect();
+          const hasCrop = crop && crop.iw > 0 && crop.ih > 0;
+
+          // --- Extract actual SVG content bounds (same as vector) ---
+          const tmpCanvas = document.createElement('canvas');
+          tmpCanvas.width = drawW;
+          tmpCanvas.height = drawH;
+          const tmpCtx = tmpCanvas.getContext('2d');
+          tmpCtx.drawImage(drawingImg, 0, 0);
+          const tmpData = tmpCtx.getImageData(0, 0, drawW, drawH).data;
+          let sX1 = drawW, sY1 = drawH, sX2 = 0, sY2 = 0;
+          for (let y = 0; y < drawH; y++) {
+            for (let x = 0; x < drawW; x++) {
+              if (tmpData[(y * drawW + x) * 4 + 3] > 10) {
+                if (x < sX1) sX1 = x;
+                if (y < sY1) sY1 = y;
+                if (x > sX2) sX2 = x;
+                if (y > sY2) sY2 = y;
+              }
+            }
+          }
+          const sW = sX2 - sX1;
+          const sH = sY2 - sY1;
+
+          // --- Build cropped drawing (content-only) ---
+          const contentData = tmpCtx.getImageData(sX1, sY1, sW, sH);
+          const croppedDrawing = document.createElement('canvas');
+          croppedDrawing.width = sW;
+          croppedDrawing.height = sH;
+          const cctx = croppedDrawing.getContext('2d');
+          cctx.putImageData(contentData, 0, 0);
+
+          // --- Scale and position drawing (fit inside crop box, centered) ---
+          let dx, dy, drawW2, drawH2;
+          if (hasCrop) {
+            const ratioW = crop.iw / sW;
+            const ratioH = crop.ih / sH;
+            const fillScale = Math.min(ratioW, ratioH) * 1.15;
+            drawW2 = sW * fillScale;
+            drawH2 = sH * fillScale;
+            dx = crop.ix + (crop.iw - drawW2) / 2;
+            dy = crop.iy + (crop.ih - drawH2) / 2 + crop.ih * 0.40;
+          } else {
+            const drawScale = Math.min(B_CW / sW, B_CH / sH);
+            drawW2 = sW * drawScale;
+            drawH2 = sH * drawScale;
+            dx = (B_CW - drawW2) / 2;
+            dy = (B_CH - drawH2) / 2;
+          }
+          console.log('[DEBUG] BITMAP crop=' + JSON.stringify(crop) + ' | drawing at dx=' + dx.toFixed(1) + ' dy=' + dy.toFixed(1) + ' size=' + drawW2.toFixed(1) + 'x' + drawH2.toFixed(1));
+
+          // --- Product layer: single image, no tiling, at full resolution ---
+          const prodLayer = document.createElement('canvas');
+          prodLayer.width = B_CW;
+          prodLayer.height = B_CH;
+          const pCtx = prodLayer.getContext('2d');
+          pCtx.drawImage(productImg, 0, 0, B_CW, B_CH);
+
+          // --- Reference layer: tiled only within drawing bounds (clipped) ---
+          const refLayer = document.createElement('canvas');
+          refLayer.width = B_CW;
+          refLayer.height = B_CH;
+          const rCtx = refLayer.getContext('2d');
+          rCtx.save();
+          rCtx.rect(dx, dy, drawW2, drawH2);
+          rCtx.clip();
+          for (let ry = dy; ry < dy + drawH2; ry += refH) {
+            for (let rx = dx; rx < dx + drawW2; rx += refW) {
+              rCtx.drawImage(refImg, rx, ry, refW, refH);
+            }
+          }
+          rCtx.restore();
+          const refData = rCtx.getImageData(0, 0, B_CW, B_CH);
+          const refPx = refData.data;
+
+          // --- Drawing layer: cropped drawing scaled to fit position ---
+          const drawLayer = document.createElement('canvas');
+          drawLayer.width = B_CW;
+          drawLayer.height = B_CH;
+          const dCtx = drawLayer.getContext('2d');
+          dCtx.drawImage(croppedDrawing, dx, dy, drawW2, drawH2);
+          const drawData = dCtx.getImageData(0, 0, B_CW, B_CH);
+          const drPx = drawData.data;
+
+          // --- Sobel gradient maps (only within drawing bounds) ---
+          const gx = new Float32Array(B_CW * B_CH);
+          const gy = new Float32Array(B_CW * B_CH);
+          const x0 = Math.max(1, Math.round(dx));
+          const x1 = Math.min(B_CW - 1, Math.round(dx + drawW2));
+          const y0 = Math.max(1, Math.round(dy));
+          const y1 = Math.min(B_CH - 1, Math.round(dy + drawH2));
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              const idx = y * B_CW + x;
+              const gxx =
+                -drPx[((y-1)*B_CW+(x-1))*4] + drPx[((y-1)*B_CW+(x+1))*4]
+                -2*drPx[(y*B_CW+(x-1))*4]    + 2*drPx[(y*B_CW+(x+1))*4]
+                -drPx[((y+1)*B_CW+(x-1))*4] + drPx[((y+1)*B_CW+(x+1))*4];
+              const gyy =
+                -drPx[((y-1)*B_CW+(x-1))*4] - 2*drPx[((y-1)*B_CW+x)*4] - drPx[((y-1)*B_CW+(x+1))*4]
+                +drPx[((y+1)*B_CW+(x-1))*4] + 2*drPx[((y+1)*B_CW+x)*4] + drPx[((y+1)*B_CW+(x+1))*4];
+              gx[idx] = gxx;
+              gy[idx] = gyy;
+            }
+          }
+
+          // --- Blinn-Phong lighting params ---
+          const Lx = 0.5, Ly = 0.5, Lz = 0.707;
+          const ambient = 0.3;
+          const diffuse = 0.7;
+          const specPow = 32;
+          const specInt = 0.15;
+          const brightnessMap = { normal: 2.0, shallow: 0.8, deep: 2.6 };
+          const bk = brightnessMap[currentEffectType] || 1;
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = B_CW;
+          outCanvas.height = B_CH;
+          const oCtx = outCanvas.getContext('2d');
+          const outData = oCtx.createImageData(B_CW, B_CH);
+          const outPx = outData.data;
+
+          const prodData = pCtx.getImageData(0, 0, B_CW, B_CH);
+          const prodPx = prodData.data;
+
+          for (let y = 0; y < B_CH; y++) {
+            for (let x = 0; x < B_CW; x++) {
+              const idx = y * B_CW + x;
+              const i4 = idx * 4;
+
+              // Outside drawing bounds → keep original product
+              if (x < dx || x >= dx + drawW2 || y < dy || y >= dy + drawH2) {
+                outPx[i4]   = prodPx[i4];
+                outPx[i4+1] = prodPx[i4+1];
+                outPx[i4+2] = prodPx[i4+2];
+                outPx[i4+3] = 255;
+                continue;
+              }
+
+              const darkVal = drPx[i4] / 255;
+              const carveStrength = (1 - darkVal);
+
+              let shadings = 1;
+              if (carveStrength > 0.05) {
+                const nx = gx[idx];
+                const ny = gy[idx];
+                const nz = 8;
+                const nLen = Math.sqrt(nx*nx + ny*ny + nz*nz);
+                const nnx = nx/nLen, nny = ny/nLen, nnz = nz/nLen;
+                const diff = Math.max(0, nnx*Lx + nny*Ly + nnz*Lz) * diffuse;
+                const vx = 0, vy = 0, vz = 1;
+                const hx = Lx+vx, hy = Ly+vy, hz = Lz+vz;
+                const hLen = Math.sqrt(hx*hx+hy*hy+hz*hz);
+                const spec = Math.pow(Math.max(0,(nnx*hx+nny*hy+nnz*hz)/hLen), specPow) * specInt;
+                const carvedShade = ambient + diff + spec;
+                const raisedShade = 1.0;
+                shadings = raisedShade + (carvedShade - raisedShade) * (1 - darkVal);
+                shadings = Math.max(0.2, Math.min(1.4, shadings));
+              }
+
+              const engContrib = (1 - darkVal) * (1 - darkVal) * bk;
+              const prodContrib = darkVal * darkVal;
+              const total = engContrib + prodContrib;
+
+              const pr = prodPx[i4];
+              const pg = prodPx[i4+1];
+              const pb = prodPx[i4+2];
+              const rr = refPx[i4];
+              const rg = refPx[i4+1];
+              const rb = refPx[i4+2];
+
+              const engR = rr * shadings;
+              const engG = rg * shadings;
+              const engB = rb * shadings;
+
+              outPx[i4]   = Math.round((pr * prodContrib + engR * engContrib) / (total || 1));
+              outPx[i4+1] = Math.round((pg * prodContrib + engG * engContrib) / (total || 1));
+              outPx[i4+2] = Math.round((pb * prodContrib + engB * engContrib) / (total || 1));
+              outPx[i4+3] = 255;
+            }
+          }
+          oCtx.putImageData(outData, 0, 0);
+
+          const resultUrl = outCanvas.toDataURL('image/png');
+          previewBox.innerHTML = `<img src="${resultUrl}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;" onclick="openLightbox(this.src)" />`;
+          return;
+        }
+
+        // =============================================
+        if (currentType === 'vector') {
+                // Use crop rect to determine where the engraving zone is on the product
+        const crop = getCropRect();
+        const hasCrop = crop && crop.iw > 0 && crop.ih > 0;
+
+        // Full product canvas at original resolution
+        const V_CW = W;
+        const V_CH = H;
+
+        // Drawing scaled to fit exactly inside the crop box (or centered if no crop)
+        let dx, dy, drawW2, drawH2;
+        if (hasCrop) {
+          // Scale drawing to fit entirely inside the crop box (aspect-ratio-preserving fit, no cropping)
+          const cropScale = Math.min(crop.iw / drawW, crop.ih / drawH);
+          drawW2 = drawW * cropScale;
+          drawH2 = drawH * cropScale;
+          // Center drawing inside the crop box
+          dx = crop.ix + (crop.iw - drawW2) / 2;
+          dy = crop.iy + (crop.ih - drawH2) / 2;
+        } else {
+          // No crop: center drawing in full canvas (backward compat)
+          const drawScale = Math.min(V_CW / drawW, V_CH / drawH);
+          drawW2 = drawW * drawScale;
+          drawH2 = drawH * drawScale;
+          dx = (V_CW - drawW2) / 2;
+          dy = (V_CH - drawH2) / 2;
+        }
+
+        // Product layer at full original size (untouched outside drawing area)
+        const prodLayer = document.createElement('canvas');
+        prodLayer.width = V_CW;
+        prodLayer.height = V_CH;
+        const pctx = prodLayer.getContext('2d');
+        pctx.drawImage(productImg, 0, 0, V_CW, V_CH);
+
+        // Drawing layer centered in canvas, fit-scaled
+        const drawLayer = document.createElement('canvas');
+        drawLayer.width = V_CW;
+        drawLayer.height = V_CH;
+        const dctx = drawLayer.getContext('2d');
+        // --- Temp canvas: extract actual SVG content (crop out transparent padding) ---
+        const tmpCanvas = document.createElement('canvas');
+        tmpCanvas.width = drawW;
+        tmpCanvas.height = drawH;
+        const tmpCtx = tmpCanvas.getContext('2d');
+        tmpCtx.drawImage(drawingImg, 0, 0);  // draw full SVG at native resolution
+
+        // Scan for actual non-transparent content bounds in SVG pixel space
+        const tmpData = tmpCtx.getImageData(0, 0, drawW, drawH).data;
+        let sX1 = drawW, sY1 = drawH, sX2 = 0, sY2 = 0;
+        for (let y = 0; y < drawH; y++) {
+          for (let x = 0; x < drawW; x++) {
+            if (tmpData[(y * drawW + x) * 4 + 3] > 10) {
+              if (x < sX1) sX1 = x;
+              if (y < sY1) sY1 = y;
+              if (x > sX2) sX2 = x;
+              if (y > sY2) sY2 = y;
+            }
+          }
+        }
+        const sW = sX2 - sX1;
+        const sH = sY2 - sY1;
+        console.log('[DEBUG] SVG content pixel bounds: sx=' + sX1 + ', sy=' + sY1 + ', sw=' + sW + ', sh=' + sH);
+
+        // Extract content as ImageData from temp canvas
+        const contentData = tmpCtx.getImageData(sX1, sY1, sW, sH);
+
+        // Build a cropped drawing image from the content region
+        const croppedDrawing = document.createElement('canvas');
+        croppedDrawing.width = sW;
+        croppedDrawing.height = sH;
+        const cctx = croppedDrawing.getContext('2d');
+        cctx.putImageData(contentData, 0, 0);
+
+        // Drawing layer: clear first, then draw cropped content scaled to fit crop box
+        dctx.clearRect(0, 0, V_CW, V_CH);
+        if (hasCrop && sW > 0 && sH > 0) {
+          // Scale content so it fills the crop box (proportional fit — one dimension touches edges, other has margin)
+          const ratioW = crop.iw / sW;
+          const ratioH = crop.ih / sH;
+          const fillScale = Math.min(ratioW, ratioH); // smaller ratio = limiting side
+          const fillW = sW * fillScale;
+          const fillH = sH * fillScale;
+          // Content center in croppedDrawing pixel space (accounting for sX1/sY1 offset in original SVG)
+          const contentCx = sX1 + sW / 2;
+          const contentCy = sY1 + sH / 2;
+          // Crop box center in product pixel space
+          const cropCx = crop.ix + crop.iw / 2;
+          const cropCy = crop.iy + crop.ih / 2;
+          // Map content center → crop center
+          dx = cropCx - contentCx * fillScale;
+          // Subtle visual offset: content appears "偏上" → shift pattern slightly down
+          // Adjust by 4% of crop height downward
+          const visualBias = crop.ih * 0.50;
+          dy = cropCy - contentCy * fillScale + visualBias;
+          console.log('[DEBUG] visualBias=' + visualBias.toFixed(1) + ' (downward shift for 偏上)');
+          dctx.drawImage(croppedDrawing, dx, dy, fillW, fillH);
+          drawW2 = fillW;
+          drawH2 = fillH;
+          console.log('[DEBUG] Content-center approach: contentCx=' + contentCx + ', contentCy=' + contentCy + ' | cropCx=' + cropCx + ', cropCy=' + cropCy + ' | dx=' + dx.toFixed(1) + ', dy=' + dy.toFixed(1));
+          console.log('[DEBUG] Drawing right=' + (dx + fillW).toFixed(1) + ' (crop right=' + (crop.ix + crop.iw) + ') | Drawing bottom=' + (dy + fillH).toFixed(1) + ' (crop bottom=' + (crop.iy + crop.ih) + ')');
+        } else {
+          dctx.drawImage(croppedDrawing, dx, dy, drawW2, drawH2);
+        }
+        const drawData = dctx.getImageData(0, 0, V_CW, V_CH);
+        const drPx = drawData.data;
+
+        // Reference texture: tiled within the drawing box only, then masked by drawing shape
+        const refMasked = document.createElement('canvas');
+        refMasked.width = V_CW;
+        refMasked.height = V_CH;
+        const mctx = refMasked.getContext('2d');
+        // Clip to drawing rectangle
+        mctx.save();
+        mctx.beginPath();
+        mctx.rect(dx, dy, drawW2, drawH2);
+        mctx.clip();
+        // Tile ref ONLY within the drawing box bounds (dx,dy,w2,h2), clipped
+        for (let ry = dy; ry < dy + drawH2; ry += refH) {
+          for (let rx = dx; rx < dx + drawW2; rx += refW) {
+            mctx.drawImage(refImg, rx, ry, refW, refH);
+          }
+        }
+        // Mask with drawing shape: only where drawing is non-transparent survives
+        mctx.globalCompositeOperation = 'destination-in';
+        mctx.drawImage(drawLayer, 0, 0);
+        mctx.restore();
+
+        const bvMap = { normal: 1, shallow: 1.2, deep: 0.5 };
+        const bk = bvMap[currentEffectType] || 1;
+
+        // Sobel gradient from drawing
+        const gxArr = new Float32Array(V_CW * V_CH);
+        const gyArr = new Float32Array(V_CW * V_CH);
+        for (let y = 1; y < V_CH - 1; y++) {
+          for (let x = 1; x < V_CW - 1; x++) {
+            const idx = y * V_CW + x;
+            gxArr[idx] =
+              -drPx[((y-1)*V_CW+(x-1))*4] + drPx[((y-1)*V_CW+(x+1))*4]
+              -2*drPx[(y*V_CW+(x-1))*4]    + 2*drPx[(y*V_CW+(x+1))*4]
+              -drPx[((y+1)*V_CW+(x-1))*4] + drPx[((y+1)*V_CW+(x+1))*4];
+            gyArr[idx] =
+              -drPx[((y-1)*V_CW+(x-1))*4] - 2*drPx[((y-1)*V_CW+x)*4] - drPx[((y-1)*V_CW+(x+1))*4]
+              +drPx[((y+1)*V_CW+(x-1))*4] + 2*drPx[((y+1)*V_CW+x)*4] + drPx[((y+1)*V_CW+(x+1))*4];
+          }
+        }
+
+        let maxG = 1;
+        for (let i = 0; i < gxArr.length; i++) {
+          const g = Math.abs(gxArr[i]) + Math.abs(gyArr[i]);
+          if (g > maxG) maxG = g;
+        }
+
+        const Lx = -0.707, Ly = -0.707, Lz = 0;
+
+        // Product canvas: full product + highlight on drawing edges
+        const prodCanvas = document.createElement('canvas');
+        prodCanvas.width = V_CW;
+        prodCanvas.height = V_CH;
+        const pCtx = prodCanvas.getContext('2d');
+        pCtx.drawImage(prodLayer, 0, 0);
+        const prodImgData = pCtx.getImageData(0, 0, V_CW, V_CH);
+        const prodPx = prodImgData.data;
+
+        for (let y = 2; y < V_CH - 2; y++) {
+          for (let x = 2; x < V_CW - 2; x++) {
+            // Use bounding-box boundary instead of alpha check
+            // so hollow/ring drawings still get carving inside the crop box
+            if (x < dx || x >= dx + drawW2 || y < dy || y >= dy + drawH2) continue;
+            const i4 = (y * V_CW + x) * 4;
+            const darkVal = drPx[i4] / 255;
+            const gx = gxArr[y*V_CW+x] / maxG;
+            const gy = gyArr[y*V_CW+x] / maxG;
+            const edgeMag = Math.min(1, Math.sqrt(gx*gx + gy*gy) * 2);
+            if (edgeMag < 0.05) continue;
+            const nz = 1.0;
+            const nLen = Math.sqrt(gx*gx + gy*gy + nz*nz);
+            const nnx = gx/nLen, nny = gy/nLen, nnz = nz/nLen;
+            const dotL = Math.max(0, -(nnx*Lx + nny*Ly + nnz*Lz));
+            if (dotL < 0.05) continue;
+            const brightVal = Math.pow(dotL, 1.5) * edgeMag * darkVal;
+            if (brightVal > 0.02) {
+              prodPx[i4]   = Math.min(255, prodPx[i4]   + brightVal * 180);
+              prodPx[i4+1] = Math.min(255, prodPx[i4+1] + brightVal * 180);
+              prodPx[i4+2] = Math.min(255, prodPx[i4+2] + brightVal * 180);
+            }
+          }
+        }
+        pCtx.putImageData(prodImgData, 0, 0);
+
+        // Engraving canvas: ref texture shaped to drawing, with shadow on black edges
+        const engCanvas = document.createElement('canvas');
+        engCanvas.width = V_CW;
+        engCanvas.height = V_CH;
+        const engCtx = engCanvas.getContext('2d');
+        engCtx.filter = `brightness(${bk})`;
+        engCtx.drawImage(refMasked, 0, 0);
+        engCtx.filter = 'none';
+        const engData = engCtx.getImageData(0, 0, V_CW, V_CH);
+        const engPx = engData.data;
+
+        for (let y = 2; y < V_CH - 2; y++) {
+          for (let x = 2; x < V_CW - 2; x++) {
+            // Use bounding-box boundary instead of alpha check
+            // so hollow/ring drawings still get carving inside the crop box
+            if (x < dx || x >= dx + drawW2 || y < dy || y >= dy + drawH2) continue;
+            const i4 = (y * V_CW + x) * 4;
+            const darkVal = drPx[i4] / 255;
+            const gx = gxArr[y*V_CW+x] / maxG;
+            const gy = gyArr[y*V_CW+x] / maxG;
+            const edgeMag = Math.min(1, Math.sqrt(gx*gx + gy*gy) * 2);
+            if (edgeMag < 0.05) continue;
+            const nz = 1.0;
+            const nLen = Math.sqrt(gx*gx + gy*gy + nz*nz);
+            const nnx = gx/nLen, nny = gy/nLen, nnz = nz/nLen;
+            const dotL = Math.max(0, -(nnx*Lx + nny*Ly + nnz*Lz));
+            if (dotL < 0.05) continue;
+            const shadowVal = Math.pow(dotL, 1.5) * edgeMag * (1 - darkVal) * 0.9;
+            if (shadowVal > 0.02) {
+              engPx[i4]   = Math.round(engPx[i4]   * (1 - shadowVal));
+              engPx[i4+1] = Math.round(engPx[i4+1] * (1 - shadowVal));
+              engPx[i4+2] = Math.round(engPx[i4+2] * (1 - shadowVal));
+            }
+          }
+        }
+        engCtx.putImageData(engData, 0, 0);
+
+        // Composite: full product (untouched outside drawing area) + engraving (drawing area only)
+        const canvas = document.createElement('canvas');
+        canvas.width = V_CW;
+        canvas.height = V_CH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(prodCanvas, 0, 0);
+        ctx.drawImage(engCanvas, 0, 0);
+
+        // Scan the center of the drawing area for actual pixel content
+        const cropCx2 = crop.ix + crop.iw / 2;
+        const cropCy2 = crop.iy + crop.ih / 2;
+        const scanR = 20; // check a 20px radius around crop center
+        let foundContent = false;
+        for (let sy = Math.max(0, Math.round(cropCy2) - scanR); sy < Math.min(V_CH, Math.round(cropCy2) + scanR); sy++) {
+          for (let sx = Math.max(0, Math.round(cropCx2) - scanR); sx < Math.min(V_CW, Math.round(cropCx2) + scanR); sx++) {
+            if (drPx[(sy * V_CW + sx) * 4 + 3] > 10) { foundContent = true; break; }
+          }
+          if (foundContent) break;
+        }
+        console.log('[DEBUG] Crop center area has drawing content: ' + foundContent + ' at cropCenter=(' + cropCx2.toFixed(1) + ',' + cropCy2.toFixed(1) + ')');
+        console.log('[DEBUG] Drawing bounds check: dx=' + dx.toFixed(1) + ', dy=' + dy.toFixed(1) + ', dw2=' + drawW2.toFixed(1) + ', dh2=' + drawH2.toFixed(1) + ' | crop ix+iw=' + (crop.ix + crop.iw) + ', iy+ih=' + (crop.iy + crop.ih));
+        // Also verify what product canvas looks like at crop center
+        const prodImgData2 = pCtx.getImageData(0, 0, V_CW, V_CH);
+        const prodPx2 = prodImgData2.data;
+        const prodCenterI4 = (Math.round(cropCy2) * V_CW + Math.round(cropCx2)) * 4;
+        console.log('[DEBUG] Product center pixel: r=' + prodPx2[prodCenterI4] + ' g=' + prodPx2[prodCenterI4+1] + ' b=' + prodPx2[prodCenterI4+2] + ' a=' + prodPx2[prodCenterI4+3]);
+        // Verify prodLayer was drawn at (0,0) with no offset
+        const prodCornerI4 = (5 * V_CW + 5) * 4;
+        console.log('[DEBUG] Product TL corner pixel: r=' + prodPx2[prodCornerI4] + ' g=' + prodPx2[prodCornerI4+1] + ' b=' + prodPx2[prodCornerI4+2]);
+        console.log('[DEBUG] Product bottom-left pixel: r=' + prodPx2[((V_CH-5)*V_CW+5)*4] + ' g=' + prodPx2[((V_CH-5)*V_CW+5)*4+1] + ' b=' + prodPx2[((V_CH-5)*V_CW+5)*4+2]);
+        // Check drawing pixel at multiple sample points to see where content actually is
+        var sampleY = [Math.round(dy + drawH2 * 0.2), Math.round(dy + drawH2 * 0.5), Math.round(dy + drawH2 * 0.8)];
+        var midX = Math.round(dx + drawW2 / 2);
+        sampleY.forEach(function(sy, i) {
+          var pi4 = (sy * V_CW + midX) * 4;
+          console.log('[DEBUG] Drawing at (midX=' + midX + ', y=' + sy + '): r=' + drPx[pi4] + ' g=' + drPx[pi4+1] + ' b=' + drPx[pi4+2] + ' a=' + drPx[pi4+3]);
+        });
+        // Also scan top/middle/bottom of drawing area for ANY non-transparent pixel
+        var scanW = 20;
+        var foundY = null;
+        for (var sy2 = Math.round(dy); sy2 < Math.round(dy + drawH2); sy2++) {
+          for (var sx2 = Math.round(dx); sx2 < Math.round(dx + drawW2); sx2++) {
+            if (drPx[(sy2 * V_CW + sx2) * 4 + 3] > 10) { foundY = sy2; break; }
+          }
+          if (foundY !== null) break;
+        }
+        console.log('[DEBUG] First non-transparent drawing row: y=' + foundY + ' (dy=' + dy.toFixed(1) + ', dy+drawH2=' + (dy + drawH2).toFixed(1) + ')');
+
+        const resultUrl = canvas.toDataURL('image/png');
+        previewBox.innerHTML = `<img src="${resultUrl}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;cursor:pointer;" onclick="openLightbox(this.src)" />`;
+      }
+      } catch (err) {
+        console.error('Preview generation error:', err);
+        previewBox.innerHTML = '<span class="panel-placeholder">生成失败: ' + err.message + '</span>';
+      }
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve, reject) => {
+        if (!src || src === '' || src === window.location.href) {
+          reject(new Error('No image loaded'));
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Image load failed: ' + src));
+        img.src = src;
+      });
+    }
+
+    async function loadSampleRefImage(effectType) {
+      if (!recognizedMaterial) { console.log('loadSampleRefImage: no material'); return null; }
+      try {
+        const machine = document.getElementById('machineSelect').value;
+        const typeMap = { vector: 'vector', jarvis: 'bitmap', depth: 'depth' };
+        const apiType = typeMap[currentType] || currentType;
+        const url = `/api/samples?material=${encodeURIComponent(recognizedMaterial)}&drawing_type=${encodeURIComponent(apiType)}&machine=${encodeURIComponent(machine)}`;
+        console.log('loadSampleRefImage fetch:', url, 'effectType:', effectType);
+        const res = await fetch(url);
+        const samples = await res.json();
+        if (samples.length === 0) return null;
+        const sample = samples[0];
+        // Pick image based on effect type
+        const imageField = effectType === 'shallow' ? 'image_shallow'
+                          : effectType === 'deep'  ? 'image_deep'
+                          : 'image_refer';
+        const imagePath = sample[imageField];
+        console.log('loadSampleRefImage imageField:', imageField, 'path:', imagePath);
+        if (!imagePath) return null;
+        return loadImageElement('/public' + imagePath);
+      } catch (err) {
+        console.error('loadSampleRefImage error:', err);
+        return null;
+      }
+    }
+
+    // Clear image
+    trashBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      previewImg.src = '';
+      previewImg.style.display = 'none';
+      uploadPlaceholder.style.display = 'block';
+      trashBtn.classList.remove('visible');
+      uploadInput.value = '';
+      hideCropOverlay();
+      document.getElementById('materialValue').textContent = '—';
+      document.getElementById('aiDrawingBox').innerHTML = '<span class="panel-placeholder">图纸类型已在左侧选择</span>';
+      document.getElementById('previewBox').innerHTML = '<span class="panel-placeholder">点击上方按钮生成预览效果</span>';
+      recognizedMaterial = null;
+      currentDrawing = null;
+      document.getElementById('previewBox').innerHTML = '<span class="panel-placeholder">点击上方按钮生成预览效果</span>';
+
+      // Reset drawing type selection and hide param sections
+      currentType = null;
+      effectTypeSelected = false;
+      [typeVector, typeJarvis, typeDepth].forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('.check').textContent = '';
+      });
+      effectTypeOptions.style.display = 'none';
+      aiDrawingValue.textContent = '';
+      paramList.innerHTML = '';
+      [btnRefParams].forEach(b => b.classList.remove('active'));
+      updateParamSectionsVisibility();
+    });
+
+    // ===== Effect Type Buttons =====
+    const btnRefParams = document.getElementById('btnRefParams');
+    const btnShallow = document.getElementById('btnShallow');
+    const btnDeep = document.getElementById('btnDeep');
+    const btnContourDot = document.getElementById('btnContourDot');
+    const btnContourLine = document.getElementById('btnContourLine');
+    const effectTypeOptions = document.getElementById('effectTypeOptions');
+    const sectionRecommend = document.getElementById('sectionRecommend');
+    const sectionEffectType = document.getElementById('sectionEffectType');
+    const col3Bg = document.getElementById('col3Bg');
+    const materialSelect = document.getElementById('materialSelect');
+
+    // Load material list from backend (do NOT auto-select; keep placeholder selected by default)
+    fetch('/api/samples/materials/list')
+      .then(r => r.json())
+      .then(materials => {
+        materials.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          materialSelect.appendChild(opt);
+        });
+      });
+
+    materialSelect.addEventListener('change', () => {
+      recognizedMaterial = materialSelect.value;
+      document.getElementById('materialValue').textContent = recognizedMaterial;
+      fetchDrawingPreview();
+      // Reset ref params
+      effectTypeSelected = false;
+      [btnRefParams].forEach(b => b.classList.remove('active'));
+      paramList.innerHTML = '';
+      updateParamSectionsVisibility();
+    });
+
+    // ===== Machine Change Handler =====
+    function onFrontendMachineChange() {
+      const m = document.getElementById('machineSelect').value;
+
+      // Hide/show depth option based on machine
+      const profile = MACHINE_PROFILES[m];
+      typeDepth.style.display = profile && profile.supportedTypes.includes('depth') ? '' : 'none';
+
+      // Un-highlight all drawing type options
+      [typeVector, typeJarvis, typeDepth].forEach(t => {
+        if (t.classList.contains('selected')) {
+          t.classList.remove('selected');
+          t.querySelector('.check').textContent = '';
+        }
+      });
+
+      // If depth was selected but is now hidden, reset state
+      const typeNormMap = { jarvis: 'bitmap', depth: 'depth' };
+      const normalizedType = currentType ? (typeNormMap[currentType] || currentType) : null;
+      if ((!profile || !profile.supportedTypes.includes(normalizedType)) && normalizedType && currentType) {
+        currentType = null;
+        effectTypeSelected = false;
+      }
+
+      // Clear col2: product image, AI drawing, preview
+      previewImg.src = '';
+      previewImg.style.display = 'none';
+      uploadPlaceholder.style.display = 'block';
+      trashBtn.classList.remove('visible');
+      uploadInput.value = '';
+      document.getElementById('materialValue').textContent = '—';
+      document.getElementById('aiDrawingBox').innerHTML = '<span class="panel-placeholder">图纸类型已在左侧选择</span>';
+      document.getElementById('previewBox').innerHTML = '<span class="panel-placeholder">点击上方按钮生成预览效果</span>';
+
+      // Clear state
+      recognizedMaterial = null;
+      currentDrawing = null;
+      currentType = null;
+      effectTypeSelected = false;
+
+      // Clear col3: effect type and params
+      sectionEffectType.classList.add('hidden');
+      sectionRecommend.classList.add('hidden');
+      effectTypeOptions.style.display = 'none';
+      aiDrawingValue.textContent = '';
+      paramList.innerHTML = '';
+      [btnRefParams].forEach(b => b.classList.remove('active'));
+      updateParamSectionsVisibility();
+    }
+
+    function updateParamSectionsVisibility() {
+      const machine = document.getElementById('machineSelect').value;
+      const machineProfile = MACHINE_PROFILES[machine];
+      // Normalize currentType to DB value for comparison: jarvis→bitmap, depth→depth
+      const typeNormMap = { jarvis: 'bitmap', depth: 'depth' };
+      const normalizedType = currentType ? (typeNormMap[currentType] || currentType) : null;
+      const machineSupportsCurrentType = machineProfile
+        ? machineProfile.supportedTypes.includes(normalizedType)
+        : true;
+      const showEffectType = currentType && machineSupportsCurrentType;
+      sectionEffectType.classList.toggle('hidden', !showEffectType);
+      // Param sections show when both drawing type AND effect type are selected
+      const show = effectTypeSelected && currentType;
+      [sectionRecommend].forEach(el => {
+        el.classList.toggle('hidden', !show);
+      });
+      // Image: high opacity when hidden, faded when visible
+      col3Bg.classList.toggle('faded', show);
+    }
+
+    let currentEffectType = 'normal'; // 'normal' | 'shallow' | 'deep'
+
+    function activateBtn(btn, group, subtype) {
+      [btnRefParams, btnShallow, btnDeep].forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      effectTypeSelected = true;
+
+      if (btn === btnShallow) currentEffectType = 'shallow';
+      else if (btn === btnDeep) currentEffectType = 'deep';
+      else currentEffectType = 'normal';
+      if (!currentType || !recognizedMaterial) {
+        renderRecommendedParams(true);
+        updateParamSectionsVisibility();
+        return;
+      }
+      // Fetch real params from backend by (machine + drawing_type + material)
+      const machine = document.getElementById('machineSelect').value;
+      const typeMap = { vector: 'vector', jarvis: 'bitmap', depth: 'depth' };
+      const apiType = typeMap[currentType] || currentType;
+      fetch(`/api/samples?material=${encodeURIComponent(recognizedMaterial)}&drawing_type=${encodeURIComponent(apiType)}&machine=${encodeURIComponent(machine)}`)
+        .then(r => r.json())
+        .then(samples => {
+          if (samples.length > 0) {
+            renderParamsFromSample(samples[0]);
+          }
+          // If samples.length === 0 → keep params at 0, don't fall back
+        })
+        .catch(() => { renderRecommendedParams(true); });
+      updateParamSectionsVisibility();
+    }
+
+    function renderParamsFromSample(sample) {
+      const paramRowMap = {
+        '功率': 'refer_power',
+        '速度': 'refer_speed',
+        '次数': 'refer_count',
+        '密度': 'refer_density',
+        '频率': 'refer_freq',
+        'DPI': 'refer_dpi',
+        '打点时间': 'refer_dot_time',
+      };
+      const params = getRecommendedParams();
+      paramList.innerHTML = params.map(p => {
+        const key = paramRowMap[p.label];
+        const val = (key && sample[key] !== undefined) ? sample[key] : 0;
+        return `<div class="param-item"><span class="param-name">${p.label}${p.unit ? ' ' + p.unit : ''}</span><span class="param-val">${val}${p.unit === '%' ? '%' : ''}</span></div>`;
+      }).join('');
+    }
+
+    btnRefParams.addEventListener('click', () => activateBtn(btnRefParams, 'normal'));
+    btnShallow.addEventListener('click', () => activateBtn(btnShallow, 'shallow'));
+    btnDeep.addEventListener('click', () => activateBtn(btnDeep, 'deep'));
+
+    // ===== Param refs (must be declared before render calls) =====
+    const paramList = document.querySelector('.param-list');
+    const typeVector = document.getElementById('typeVector');
+    const typeJarvis = document.getElementById('typeJarvis');
+    const typeDepth = document.getElementById('typeDepth');
+
+    let currentType = null;
+    let recognizedMaterial = null;
+    let currentDrawing = null;
+
+    // ===== Crop Selection Box =====
+    let cropBox = null;      // { x, y, w, h } in image pixels
+    let cropDragging = false;
+    let cropResizing = false;
+    let cropHandle = null;   // 'nw'|'ne'|'sw'|'se'
+    let cropStart = null;    // { x, y } of drag start
+    const CROP_HANDLE_SIZE = 10;
+
+    function getCropCanvas() { return document.getElementById('cropCanvas'); }
+    function getCropCtx() { return getCropCanvas().getContext('2d'); }
+
+    function showCropOverlay() {
+      const cv = getCropCanvas();
+      cv.style.display = 'block';
+      // Sync size with uploadBox display size
+      resizeCropCanvas();
+      requestAnimationFrame(drawCropOverlay);
+    }
+
+    function hideCropOverlay() {
+      getCropCanvas().style.display = 'none';
+      cropBox = null;
+    }
+
+    function resizeCropCanvas() {
+      const cv = getCropCanvas();
+      const box = document.getElementById('uploadBox');
+      // Set canvas pixel size to match display size
+      const rect = box.getBoundingClientRect();
+      cv.width = rect.width;
+      cv.height = rect.height;
+    }
+
+    function drawCropOverlay() {
+      const cv = getCropCanvas();
+      const ctx = getCropCtx();
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (!cropBox) {
+        // Draw default full-image box when cropBox is set but not yet positioned
+        if (previewImg.src && previewImg.style.display !== 'none') {
+          // Default: use entire image area
+          const imgAspect = previewImg.naturalWidth / previewImg.naturalHeight;
+          const boxAspect = cv.width / cv.height;
+          let dX, dY, dW, dH;
+          if (imgAspect > boxAspect) {
+            dW = cv.width; dH = cv.width / imgAspect;
+          } else {
+            dH = cv.height; dW = cv.height * imgAspect;
+          }
+          dX = (cv.width - dW) / 2;
+          dY = (cv.height - dH) / 2;
+          cropBox = { x: dX, y: dY, w: dW, h: dH };
+        }
+      }
+      if (!cropBox) return;
+
+      const { x, y, w, h } = cropBox;
+      // Semi-transparent overlay outside crop
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.clearRect(x, y, w, h);
+
+      // Crop border
+      ctx.strokeStyle = '#28be44';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeRect(x, y, w, h);
+      ctx.setLineDash([]);
+
+      // Handles (corner squares)
+      const handles = [
+        { id: 'nw', hx: x, hy: y },
+        { id: 'ne', hx: x + w, hy: y },
+        { id: 'sw', hx: x, hy: y + h },
+        { id: 'se', hx: x + w, hy: y + h },
+      ];
+      ctx.fillStyle = '#28be44';
+      handles.forEach(hd => {
+        ctx.fillRect(hd.hx - CROP_HANDLE_SIZE/2, hd.hy - CROP_HANDLE_SIZE/2, CROP_HANDLE_SIZE, CROP_HANDLE_SIZE);
+      });
+    }
+
+    function getCropHandleAt(cx, cy) {
+      if (!cropBox) return null;
+      const { x, y, w, h } = cropBox;
+      const handles = [
+        { id: 'nw', hx: x, hy: y },
+        { id: 'ne', hx: x + w, hy: y },
+        { id: 'sw', hx: x, hy: y + h },
+        { id: 'se', hx: x + w, hy: y + h },
+      ];
+      for (const hd of handles) {
+        if (Math.abs(cx - hd.hx) <= CROP_HANDLE_SIZE && Math.abs(cy - hd.hy) <= CROP_HANDLE_SIZE) {
+          return hd.id;
+        }
+      }
+      return null;
+    }
+
+    function coordInCropBox(cx, cy) {
+      if (!cropBox) return false;
+      return cx >= cropBox.x && cx <= cropBox.x + cropBox.w && cy >= cropBox.y && cy <= cropBox.y + cropBox.h;
+    }
+
+
+    function getCropRect() {
+      // Convert crop box from canvas display coords to image pixel coords
+      const cv = getCropCanvas();
+      const box = document.getElementById('uploadBox');
+      const rect = box.getBoundingClientRect();
+      const scaleX = previewImg.naturalWidth / rect.width;
+      const scaleY = previewImg.naturalHeight / rect.height;
+      // Position of image inside box (object-fit: contain)
+      const imgAspect = previewImg.naturalWidth / previewImg.naturalHeight;
+      const boxAspect = rect.width / rect.height;
+      let imgLeft, imgTop, imgW, imgH;
+      if (imgAspect > boxAspect) {
+        imgW = rect.width; imgH = rect.width / imgAspect;
+      } else {
+        imgH = rect.height; imgW = rect.height * imgAspect;
+      }
+      imgLeft = (rect.width - imgW) / 2;
+      imgTop = (rect.height - imgH) / 2;
+      const px = Math.max(0, cropBox.x - imgLeft);
+      const py = Math.max(0, cropBox.y - imgTop);
+      const pw = Math.min(cropBox.w, imgW - px);
+      const ph = Math.min(cropBox.h, imgH - py);
+      return {
+        ix: Math.round(px * scaleX),
+        iy: Math.round(py * scaleY),
+        iw: Math.round(pw * scaleX),
+        ih: Math.round(ph * scaleY)
+      };
+    }
+
+    // Crop canvas events
+    getCropCanvas().addEventListener('mousedown', (e) => {
+      if (!previewImg.src || previewImg.style.display === 'none') return;
+      e.preventDefault();
+      const cv = getCropCanvas();
+      const rect = cv.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+
+
+      const h = getCropHandleAt(cx, cy);
+      if (h) {
+        cropResizing = true;
+        cropHandle = h;
+      } else if (coordInCropBox(cx, cy)) {
+        cropDragging = true;
+      } else {
+        // Click outside box → start new box
+        cropBox = { x: cx, y: cy, w: 0, h: 0 };
+        cropDragging = true;
+        cropResizing = false;
+      }
+      cropStart = { x: cx, y: cy };
+      requestAnimationFrame(drawCropOverlay);
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      const cv = getCropCanvas();
+      if (!cv.style.display || cv.style.display === 'none') return;
+      const rect = cv.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+
+      if (cropResizing && cropBox) {
+        const { x, y, w, h } = cropBox;
+        let nw = cx - x, nh = cy - y;
+        if (cropHandle === 'sw') { cropBox.x = cx; nw = (x + w) - cx; }
+        else if (cropHandle === 'ne') { cropBox.y = cy; nh = (y + h) - cy; }
+        else if (cropHandle === 'nw') { cropBox.x = cx; cropBox.y = cy; nw = (x + w) - cx; nh = (y + h) - cy; }
+        cropBox.w = nw; cropBox.h = nh;
+        clampCropBox();
+        requestAnimationFrame(drawCropOverlay);
+      } else if (cropDragging && cropBox && cropStart) {
+        if (cropBox.w === 0 && cropBox.h === 0) {
+          cropBox.w = cx - cropStart.x;
+          cropBox.h = cy - cropStart.y;
+        } else {
+          cropBox.x += cx - cropStart.x;
+          cropBox.y += cy - cropStart.y;
+          clampCropBox();
+        }
+        cropStart = { x: cx, y: cy };
+        requestAnimationFrame(drawCropOverlay);
+      } else {
+        // Update cursor
+        cv.style.cursor = getCropHandleAt(cx, cy) ? 'nwse-resize' : coordInCropBox(cx, cy) ? 'move' : 'crosshair';
+      }
+    });
+
+
+    function clampCropBox() {
+      const cv = getCropCanvas();
+      const box = document.getElementById('uploadBox');
+      const rect = box.getBoundingClientRect();
+      const imgAspect = previewImg.naturalWidth / previewImg.naturalHeight;
+      const boxAspect = rect.width / rect.height;
+      let imgLeft, imgTop, imgW, imgH;
+      if (imgAspect > boxAspect) { imgW = rect.width; imgH = rect.width / imgAspect; }
+      else { imgH = rect.height; imgW = rect.height * imgAspect; }
+      imgLeft = (rect.width - imgW) / 2;
+      imgTop = (rect.height - imgH) / 2;
+      const imgRight = imgLeft + imgW;
+      const imgBottom = imgTop + imgH;
+      if (cropBox.x < imgLeft) cropBox.x = imgLeft;
+      if (cropBox.y < imgTop) cropBox.y = imgTop;
+      if (cropBox.x + cropBox.w > imgRight) { cropBox.w = imgRight - cropBox.x; if (cropBox.w < 0) cropBox.w = 0; }
+      if (cropBox.y + cropBox.h > imgBottom) { cropBox.h = imgBottom - cropBox.y; if (cropBox.h < 0) cropBox.h = 0; }
+      if (cropBox.w < 0) cropBox.w = 0;
+      if (cropBox.h < 0) cropBox.h = 0;
+    }
+
+    document.addEventListener('mouseup', () => {
+      cropDragging = false;
+      cropResizing = false;
+      cropHandle = null;
+      if (!cropBox) return;
+      if (cropBox.w < 0) { cropBox.x += cropBox.w; cropBox.w = -cropBox.w; }
+      if (cropBox.h < 0) { cropBox.y += cropBox.h; cropBox.h = -cropBox.h; }
+      clampCropBox();
+    });
+
+    // Show crop overlay when image is loaded
+    previewImg.addEventListener('load', () => {
+      resizeCropCanvas();
+      cropBox = null; // reset on new image
+      showCropOverlay();
+    });
+
+    // Resize crop canvas on window resize
+    window.addEventListener('resize', () => {
+      if (getCropCanvas().style.display !== 'none') {
+        resizeCropCanvas();
+        requestAnimationFrame(drawCropOverlay);
+      }
+    });
+
+    // ===== Machine Profiles (loaded from DB) =====
+    let MACHINE_PROFILES = {};
+
+    async function initMachineSelect() {
+      try {
+        const res = await fetch('/api/admin/samples/machines');
+        const machines = await res.json();
+        MACHINE_PROFILES = {};
+        machines.forEach(m => {
+          MACHINE_PROFILES[m.value] = {
+            label: m.label || m.value,
+            supportedTypes: Array.isArray(m.supported_types) ? m.supported_types : [],
+          };
+        });
+      } catch (e) {
+        // Fallback defaults
+        MACHINE_PROFILES = {
+          'F2U UV': { label: 'xTool F2 Ultra UV', supportedTypes: ['vector', 'jarvis', 'depth'] },
+          'xTool M2': { label: 'xTool M2', supportedTypes: ['vector', 'jarvis'] },
+        };
+      }
+      const select = document.getElementById('machineSelect');
+      select.innerHTML = Object.entries(MACHINE_PROFILES).map(([id, m]) =>
+        `<option value="${id}">${m.label}</option>`
+      ).join('');
+    }
+
+    initMachineSelect();
+
+    const VECTOR_PARAMS = {
+      items: [
+        { label: '功率', unit: '%', min: 1, max: 100, recommended: 70 },
+        { label: '速度', unit: 'mm/s', min: 2, max: 15000, recommended: 50 },
+        { label: '次数', unit: '', min: 1, max: 1000, recommended: 3 },
+        { label: '密度', unit: '', min: 1, max: 800, recommended: 60 },
+        { label: '频率', unit: 'kHz', min: 40, max: 150, recommended: 40 },
+      ]
+    };
+
+    const DEPTH_PARAMS = {
+      items: [
+        { label: '功率', unit: '%', min: 1, max: 100, recommended: 70 },
+        { label: '速度', unit: 'mm/s', min: 2, max: 15000, recommended: 50 },
+        { label: '次数', unit: '', min: 1, max: 1000, recommended: 3 },
+        { label: '密度', unit: '', min: 1, max: 800, recommended: 60 },
+        { label: '频率', unit: 'kHz', min: 40, max: 150, recommended: 40 },
+      ]
+    };
+
+    const BITMAP_PARAMS = {
+      items: [
+        { label: '功率', unit: '%', min: 1, max: 100, recommended: 70 },
+        { label: '打点时间', unit: 'us', min: 150, max: 3000, recommended: 50 },
+        { label: '次数', unit: '', min: 1, max: 1000, recommended: 3 },
+        { label: 'DPI', unit: '', min: 1, max: 2000, recommended: 300 },
+        { label: '频率', unit: 'kHz', min: 40, max: 150, recommended: 40 },
+      ]
+    };
+    function getCurrentParams() {
+      if (currentType === 'depth') {
+        return DEPTH_PARAMS.items;
+      }
+      if (currentType === 'vector') {
+        return VECTOR_PARAMS.items;
+      }
+      return BITMAP_PARAMS.items;
+    }
+
+    function getRecommendedParams() {
+      if (currentType === 'depth') {
+        return DEPTH_PARAMS.items;
+      }
+      if (currentType === 'vector') {
+        return VECTOR_PARAMS.items;
+      }
+      return BITMAP_PARAMS.items;
+    }
+
+    function renderRecommendedParams(zero = false) {
+      const params = getRecommendedParams();
+      paramList.innerHTML = params.map(p => {
+        if (zero) {
+          return `<div class="param-item"><span class="param-name">${p.label}${p.unit ? ' ' + p.unit : ''}</span><span class="param-val">0${p.unit === '%' ? '%' : ''}</span></div>`;
+        }
+        // Special case: 图像模式 shows 'jarvis' instead of number
+        if (p.label === '图像模式') {
+          return `<div class="param-item"><span class="param-name">图像模式</span><span class="param-val">jarvis</span></div>`;
+        }
+        return `<div class="param-item"><span class="param-name">${p.label}${p.unit ? ' ' + p.unit : ''}</span><span class="param-val">${p.recommended}${p.unit === '%' ? '%' : ''}</span></div>`;
+      }).join('');
+    }
+
+    let effectTypeSelected = false;
+
+    // Initial state: no drawing type selected, show empty param list
+    paramList.innerHTML = '';
+
+    function handleDrawingTypeClick(card, drawingType) {
+      currentType = drawingType;
+      effectTypeSelected = false;
+
+
+      [typeVector, typeJarvis, typeDepth].forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('.check').textContent = '';
+      });
+
+      const col1Map = { vector: typeVector, jarvis: typeJarvis, depth: typeDepth };
+      const c1 = col1Map[drawingType];
+      c1.classList.add('selected');
+      c1.querySelector('.check').textContent = '✓';
+
+      const labels = { vector: '矢量图（Vector）', jarvis: 'Jarvis位图（Jarvis Bitmap）', depth: '浮雕深度图（Relief Depth Map）' };
+      aiDrawingValue.textContent = labels[drawingType];
+
+      effectTypeOptions.style.display = 'grid';
+      [btnRefParams].forEach(b => b.classList.remove('active'));
+      paramList.innerHTML = '';
+      if (recognizedMaterial) {
+        fetchDrawingPreview();
+      } else {
+        const aiDrawingBox = document.getElementById('aiDrawingBox');
+        aiDrawingBox.innerHTML = '<span class="panel-placeholder">图纸类型已在左侧选择</span>';
+      }
+      updateParamSectionsVisibility();
+    }
+
+    typeVector.addEventListener('click', () => handleDrawingTypeClick(typeVector, 'vector'));
+    typeJarvis.addEventListener('click', () => handleDrawingTypeClick(typeJarvis, 'jarvis'));
+    typeDepth.addEventListener('click', () => handleDrawingTypeClick(typeDepth, 'depth'));
+
+    // ===== Lightbox DOM (must exist before getElementById below) =====
+    document.body.insertAdjacentHTML('beforeend', `<div id="lightbox"><div class="lightbox-close" id="lightboxClose">✕</div><img id="lightboxImg" src="" alt=""></div>`);
+
+    // ===== Lightbox =====
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    function openLightbox(src) {
+      lightboxImg.src = src;
+      lightbox.classList.add('show');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('show');
+      lightboxImg.src = '';
+    }
+
+    lightbox.addEventListener('click', closeLightbox);
+    lightboxClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeLightbox();
+    });
+
+    // Double-click to zoom on AI drawing type cards
+    [typeVector, typeJarvis].forEach(el => {
+      el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const img = el.querySelector('img');
+        if (img && img.src && img.style.display !== 'none') {
+          openLightbox(img.src);
+        }
+      });
+    });
+
+    previewImg.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      if (previewImg.src && previewImg.src.length > 0 && previewImg.style.display !== 'none') {
+        openLightbox(previewImg.src);
+      }
+    });
+  </script>
+
+
+
+</body></html>

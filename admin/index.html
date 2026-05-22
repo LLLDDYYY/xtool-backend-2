@@ -1,0 +1,2815 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XTOOL 后台管理</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f3f4f6;
+    font-family: 'Segoe UI', sans-serif;
+    color: #374151;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header h1 {
+    font-size: 20px;
+    color: #28be44;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    color: #9ca3af;
+  }
+
+  /* Main container */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .tab-btn {
+    padding: 16px 28px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #9ca3af;
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn:hover { color: #374151; }
+  .tab-btn.active {
+    color: #28be44;
+    border-bottom-color: #28be44;
+  }
+  .tab-btn .icon { font-size: 16px; }
+
+  /* Tab content */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Panel inside card */
+  .panel { padding: 24px; }
+
+  /* Section header row */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+  }
+  .section-actions { display: flex; gap: 10px; }
+
+  /* Filter bar */
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .filter-info {
+    margin-left: auto;
+    font-size: 13px;
+    color: #9ca3af;
+  }
+
+  /* Buttons */
+  .btn {
+    height: 36px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: #28be44; color: #fff; }
+  .btn-secondary { background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; }
+  .btn-danger { background: #ef4444; color: #fff; }
+  .btn-sm { height: 30px; font-size: 13px; padding: 0 12px; }
+
+  /* Select */
+  .sel {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+    font-family: inherit;
+    color: #374151;
+    min-width: 120px;
+  }
+  .sel:focus { outline: none; border-color: #28be44; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    background: #f9fafb;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+  }
+  tbody tr:hover { background: #f9fafb; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* Thumbnail */
+  .thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .thumb:hover { border-color: #28be44; }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-vector { background: #dbeafe; color: #1d4ed8; }
+  .badge-bitmap { background: #fce7f3; color: #be185d; }
+  .badge-depth { background: #fef3c7; color: #92400e; }
+  .badge-default { background: #f3f4f6; color: #6b7280; }
+  .badge-cute { background: #fce7f3; color: #be185d; }
+  .badge-digital { background: #dbeafe; color: #1d4ed8; }
+  .badge-realistic { background: #d1fae5; color: #065f46; }
+  .badge-geometric { background: #fef3c7; color: #92400e; }
+  .badge-vintage { background: #ede9fe; color: #5b21b6; }
+  .badge-minimal { background: #f3f4f6; color: #374151; }
+  .badge-other { background: #e5e7eb; color: #374151; }
+
+  /* Action links */
+  .action-link {
+    font-size: 13px;
+    cursor: pointer;
+    margin-right: 12px;
+    text-decoration: none;
+  }
+  .action-link.edit { color: #3b82f6; }
+  .action-link.edit:hover { color: #1d4ed8; }
+  .action-link.delete { color: #ef4444; }
+  .action-link.delete:hover { color: #dc2626; }
+
+  /* Filename truncate */
+  .filename {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+    color: #6b7280;
+    font-size: 13px;
+  }
+
+  /* Time */
+  .time { color: #9ca3af; font-size: 12px; white-space: nowrap; }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0 4px;
+  }
+  .pagination .info { font-size: 13px; color: #9ca3af; }
+  .pagination .btn { height: 32px; padding: 0 12px; font-size: 13px; }
+
+  /* Settings grid (3 columns) */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .settings-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .settings-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .settings-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .settings-input-row input {
+    flex: 1;
+    height: 34px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .settings-input-row input:focus { outline: none; border-color: #28be44; }
+  .settings-list { list-style: none; }
+  .settings-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: background 0.1s;
+  }
+  .settings-list li:hover { background: #f9fafb; }
+  .settings-list .del-btn {
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 12px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+  }
+  .settings-list .del-btn:hover { color: #dc2626; }
+  .settings-list .edit-btn {
+    color: #3b82f6;
+    cursor: pointer;
+    font-size: 12px;
+    background: none;
+    border: none;
+    padding: 0 4px;
+    font-family: inherit;
+  }
+  .settings-list .edit-btn:hover { color: #60a5fa; }
+
+  /* Admin form */
+  .admin-form {
+    max-width: 440px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 28px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .form-group input:focus { outline: none; border-color: #28be44; }
+  .form-group input:disabled { background: #f9fafb; color: #9ca3af; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h3 { font-size: 16px; font-weight: 600; }
+  .modal-close {
+    font-size: 22px;
+    color: #9ca3af;
+    cursor: pointer;
+    background: none;
+    border: none;
+    line-height: 1;
+    padding: 0;
+  }
+  .modal-close:hover { color: #374151; }
+  .modal-body { padding: 24px; }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* Upload drop zone */
+  .drop-zone {
+    border: 2px dashed #e5e7eb;
+    border-radius: 10px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 16px;
+  }
+  .drop-zone:hover { border-color: #28be44; background: #f0fdf4; }
+  .drop-zone.drag-over { border-color: #28be44; background: #f0fdf4; }
+  .drop-zone-icon { font-size: 40px; color: #d1d5db; margin-bottom: 12px; }
+  .drop-zone p { color: #6b7280; font-size: 14px; }
+  .drop-zone .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .drop-zone input { display: none; }
+
+  /* Batch file list - table layout */
+  .batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .batch-table th {
+    text-align: left;
+    padding: 8px 10px;
+    background: #f9fafb;
+    color: #6b7280;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .batch-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+  }
+  .batch-table tr:last-child td { border-bottom: none; }
+  .batch-table .batch-thumb {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #e5e7eb;
+    display: block;
+  }
+  .batch-table .batch-name {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #374151;
+  }
+  .batch-table select {
+    height: 30px;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    font-size: 12px;
+    padding: 0 6px;
+    background: #fff;
+    font-family: inherit;
+    color: #374151;
+  }
+  .batch-table select:focus { outline: none; border-color: #28be44; }
+  .batch-table .del-btn {
+    font-size: 16px;
+    color: #9ca3af;
+    cursor: pointer;
+    background: none;
+    border: none;
+    line-height: 1;
+    padding: 0;
+    font-family: inherit;
+    display: inline-block;
+    width: 24px;
+    text-align: center;
+  }
+  .batch-table .del-btn:hover { color: #ef4444; }
+  .batch-table .row-check {
+    width: 20px;
+    cursor: pointer;
+    accent-color: #28be44;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Style/Type cards */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .style-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    color: #374151;
+  }
+  .style-card:hover { border-color: #28be44; }
+  .style-card.selected { border-color: #28be44; background: #f0fdf4; color: #16a34a; }
+  .style-card .card-icon { font-size: 22px; margin-bottom: 6px; }
+  .style-card .card-check {
+    display: none;
+    font-size: 16px;
+    color: #28be44;
+    margin-top: 4px;
+  }
+  .style-card.selected .card-check { display: block; }
+
+  .type-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    color: #374151;
+  }
+  .type-card:hover { border-color: #28be44; }
+  .type-card.selected { border-color: #28be44; background: #f0fdf4; color: #16a34a; }
+  .type-card .card-icon { font-size: 26px; margin-bottom: 8px; }
+  .type-card .card-check {
+    display: none;
+    font-size: 16px;
+    color: #28be44;
+    margin-top: 4px;
+  }
+  .type-card.selected .card-check { display: block; }
+
+  /* Modal inputs */
+  .modal .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .modal .form-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .modal .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  .modal .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .modal .field input,
+  .modal .field select {
+    height: 38px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #374151;
+    background: #fff;
+  }
+  .modal .field input:focus,
+  .modal .field select:focus { outline: none; border-color: #28be44; }
+
+  /* Params grid */
+  .params-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .params-box h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .params-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .param-field label {
+    display: block;
+    font-size: 11px;
+    color: #9ca3af;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .param-field input {
+    width: 100%;
+    height: 34px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 13px;
+    font-family: inherit;
+    color: #374151;
+  }
+  .param-field input:focus { outline: none; border-color: #28be44; }
+
+  /* Preview in modal */
+  .upload-preview-img {
+    max-width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #111827;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 9999;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { background: #16a34a; }
+  #toast.error { background: #ef4444; }
+
+  /* Info text */
+  .info-text { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+
+  /* Add style row */
+  .add-style-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .add-style-row input { flex: 1; height: 34px; border: 1px solid #e5e7eb; border-radius: 6px; padding: 0 10px; font-size: 13px; font-family: inherit; }
+  .add-style-row input:focus { outline: none; border-color: #28be44; }
+
+  /* Clear filters */
+  .clear-btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+    color: #6b7280;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .clear-btn:hover { background: #f9fafb; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>XTOOL 后台管理</h1>
+  <span class="subtitle">激光设备参数管理系统</span>
+</div>
+
+<div class="main">
+  <div class="card">
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('drawings')" id="tab-btn-drawings">
+        <span class="icon">🖼</span>图纸管理
+      </button>
+      <button class="tab-btn" onclick="showTab('samples')" id="tab-btn-samples">
+        <span class="icon">⚗</span>样本参数
+      </button>
+      <button class="tab-btn" onclick="showTab('settings')" id="tab-btn-settings">
+        <span class="icon">⚙</span>系统设置
+      </button>
+      <button class="tab-btn" onclick="showTab('admin')" id="tab-btn-admin">
+        <span class="icon">🔐</span>管理员
+      </button>
+    </div>
+
+    <!-- ===== DRAWINGS TAB ===== -->
+    <div class="tab-content active" id="tab-drawings">
+      <div class="panel">
+        <div class="section-header">
+          <span class="section-title">图纸列表</span>
+          <div class="section-actions">
+            <button class="btn btn-primary" onclick="openBatchUploadModal()">
+              📦 批量上传
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <select class="sel" id="filter-type" onchange="loadDrawings()">
+            <option value="">所有类型</option>
+            <option value="vector">矢量图</option>
+            <option value="bitmap">位图</option>
+            <option value="depth">深度图</option>
+          </select>
+          <select class="sel" id="filter-style" onchange="loadDrawings()">
+            <option value="">所有风格</option>
+          </select>
+          <button class="clear-btn" onclick="clearDrawingFilters()">清除筛选</button>
+          <span class="filter-info" id="drawings-info"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>预览</th>
+                <th>ID</th>
+                <th>类型</th>
+                <th>风格</th>
+                <th>文件名</th>
+                <th>创建时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="drawings-body">
+              <tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:40px;">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="drawings-pagination">
+          <button class="btn btn-secondary" id="drawings-prev" onclick="goDrawingsPage(currentDrawingsPage - 1)">← 上一页</button>
+          <span class="info" id="drawings-page-info"></span>
+          <button class="btn btn-secondary" id="drawings-next" onclick="goDrawingsPage(currentDrawingsPage + 1)">下一页 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SAMPLES TAB ===== -->
+    <div class="tab-content" id="tab-samples">
+      <div class="panel">
+        <div class="section-header">
+          <span class="section-title">样本参数列表</span>
+          <div class="section-actions">
+            <button class="btn btn-secondary" onclick="openAutoRecognizeModal()">🔍 自动识别</button>
+            <button class="btn btn-secondary" onclick="exportSamples()">📥 导出</button>
+            <button class="btn btn-primary" onclick="openSampleModal()">➕ 添加样本</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <select class="sel" id="filter-material" onchange="loadSamples()">
+            <option value="">所有材质</option>
+          </select>
+          <select class="sel" id="filter-sample-type" onchange="loadSamples()">
+            <option value="">所有图纸类型</option>
+            <option value="vector">矢量图</option>
+            <option value="bitmap">位图</option>
+            <option value="depth">深度图</option>
+          </select>
+          <select class="sel" id="filter-sample-machine" onchange="loadSamples()">
+            <option value="">所有机型</option>
+            <option value="F2U UV">F2U UV</option>
+            <option value="xTool M2">xTool M2</option>
+          </select>
+          <button class="clear-btn" onclick="clearSampleFilters()">清除筛选</button>
+          <span class="filter-info" id="samples-info"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>材质</th>
+                <th>图纸类型</th>
+                <th>机型</th>
+                <th>参考参数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="samples-body">
+              <tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:40px;">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="samples-pagination">
+          <button class="btn btn-secondary" id="samples-prev" onclick="goSamplesPage(currentSamplesPage - 1)">← 上一页</button>
+          <span class="info" id="samples-page-info"></span>
+          <button class="btn btn-secondary" id="samples-next" onclick="goSamplesPage(currentSamplesPage + 1)">下一页 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS TAB ===== -->
+    <div class="tab-content" id="tab-settings">
+      <div class="panel">
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>🪵 材质列表</h3>
+            <div class="settings-input-row">
+              <input type="text" id="new-material" placeholder="输入材质名称">
+              <button class="btn btn-primary btn-sm" onclick="addSetting('materials')">添加</button>
+            </div>
+            <ul class="settings-list" id="materials-list"></ul>
+          </div>
+
+          <div class="settings-card">
+            <h3>🖥 机型列表</h3>
+            <div class="settings-input-row">
+              <input type="text" id="new-machine-value" placeholder="机型ID，如 xTool M3">
+              <input type="text" id="new-machine-label" placeholder="显示名称">
+              <button class="btn btn-primary" onclick="addMachine()" style="min-width:64px;height:34px;font-size:14px;">添加</button>
+            </div>
+            <div style="display:flex;gap:12px;margin:8px 0 4px 0;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#6b7280;">
+                <input type="checkbox" id="add-machine-type-vector" value="vector" checked>
+                <span>矢量图</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#6b7280;">
+                <input type="checkbox" id="add-machine-type-bitmap" value="bitmap" checked>
+                <span>Jarvis位图</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:#6b7280;">
+                <input type="checkbox" id="add-machine-type-relief" value="depth">
+                <span>浮雕深度图</span>
+              </label>
+            </div>
+            <ul class="settings-list" id="machines-list"></ul>
+          </div>
+
+          <div class="settings-card">
+            <h3>📐 图纸类型</h3>
+            <ul class="settings-list" id="drawing-types-list"></ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ADMIN TAB ===== -->
+    <div class="tab-content" id="tab-admin">
+      <div class="panel">
+        <div class="admin-form">
+          <h3 style="font-size:16px;font-weight:600;margin-bottom:20px;">🔐 管理员密码修改</h3>
+          <div class="form-group">
+            <label>当前用户</label>
+            <input type="text" value="admin" disabled>
+          </div>
+          <div class="form-group">
+            <label>新密码</label>
+            <input type="password" id="new-password" placeholder="输入新密码">
+          </div>
+          <div class="form-group">
+            <label>确认密码</label>
+            <input type="password" id="confirm-password" placeholder="确认新密码">
+          </div>
+          <button class="btn btn-primary" onclick="changePassword()" style="margin-top:4px;">
+            修改密码
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="upload-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>上传图纸</h3>
+      <button class="modal-close" onclick="closeModal('upload-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="upload-form" onsubmit="uploadDrawing(event)">
+        <div class="form-row">
+          <div class="field">
+            <label>图纸类型</label>
+            <select name="type" required>
+              <option value="">请选择</option>
+              <option value="vector">矢量图</option>
+              <option value="bitmap">位图</option>
+              <option value="depth">深度图</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>风格</label>
+            <select name="style" required>
+              <option value="default">默认</option>
+              <option value="cute">可爱风</option>
+              <option value="digital">数码风</option>
+              <option value="realistic">写实风</option>
+              <option value="geometric">几何风</option>
+              <option value="vintage">复古风</option>
+              <option value="minimal">简约风</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>描述（可选）</label>
+          <input type="text" name="description" placeholder="图纸描述">
+        </div>
+        <div class="field">
+          <label>选择文件</label>
+          <input type="file" name="file" required accept="image/*" onchange="previewUploadImg(this)">
+          <img id="upload-preview-img" class="upload-preview-img" alt="预览">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('upload-modal')">取消</button>
+      <button class="btn btn-primary" onclick="document.getElementById('upload-form').dispatchEvent(new Event('submit'))">上传</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auto Recognize Modal -->
+<div class="modal-overlay" id="auto-recognize-modal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-header">
+      <h3>🔍 自动识别参数</h3>
+      <button class="modal-close" onclick="closeModal('auto-recognize-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:#6b7280;margin-bottom:12px;">粘贴参数文本，每条记录以「。」分隔，例如：<br>F2U UV、wood、矢量图：功率60、速度2000、次数2、密度800、频率60。<br>F2U UV、wood、位图：功率55、打点时间150、次数1、dpi1200、频率40</div>
+      <textarea id="auto-recognize-input" style="width:100%;height:200px;font-size:13px;padding:10px;border:1px solid #d1d5db;border-radius:7px;resize:vertical;" placeholder="粘贴参数文本..."></textarea>
+      <div id="auto-recognize-preview" style="margin-top:12px;max-height:300px;overflow-y:auto;font-size:13px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('auto-recognize-modal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmAutoRecognize()">✓ 确认导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Drawing Modal -->
+<div class="modal-overlay" id="edit-drawing-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>编辑图纸</h3>
+      <button class="modal-close" onclick="closeModal('edit-drawing-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="edit-drawing-form" onsubmit="updateDrawing(event)">
+        <input type="hidden" name="id" id="edit-drawing-id">
+        <div class="form-row">
+          <div class="field">
+            <label>图纸类型</label>
+            <select name="type" id="edit-drawing-type">
+              <option value="vector">矢量图</option>
+              <option value="bitmap">位图</option>
+              <option value="depth">深度图</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>风格</label>
+            <select name="style" id="edit-drawing-style">
+              <option value="default">默认</option>
+              <option value="cute">可爱风</option>
+              <option value="digital">数码风</option>
+              <option value="realistic">写实风</option>
+              <option value="geometric">几何风</option>
+              <option value="vintage">复古风</option>
+              <option value="minimal">简约风</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>描述</label>
+          <input type="text" name="description" id="edit-drawing-desc">
+        </div>
+        <div class="info-text" id="edit-drawing-filename" style="margin-top:6px;"></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('edit-drawing-modal')">取消</button>
+      <button class="btn btn-primary" onclick="document.getElementById('edit-drawing-form').dispatchEvent(new Event('submit'))">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Batch Upload Modal -->
+<div class="modal-overlay" id="batch-modal">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header">
+      <h3>批量上传图纸</h3>
+      <button class="modal-close" onclick="closeModal('batch-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('batch-file-input').click()">
+        <input type="file" id="batch-file-input" multiple accept="image/*" style="display:none" onchange="handleBatchFiles(this.files)">
+        <div class="drop-zone-icon">☁️</div>
+        <p>点击或拖拽图片到此处上传</p>
+        <p class="sub">支持 PNG, JPG, SVG, STL 等格式</p>
+      </div>
+
+      <div id="batch-file-list-container" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:13px;color:#6b7280;">已选择 <strong id="batch-count">0</strong> 张图片</span>
+          <button onclick="clearBatchFiles()" style="background:none;border:none;color:#ef4444;font-size:13px;cursor:pointer;">清空全部</button>
+        </div>
+        <div class="batch-list-wrap" style="max-height:320px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:12px;">
+          <table class="batch-table">
+            <thead>
+              <tr>
+                <th style="width:20px;"><input type="checkbox" id="batch-select-all" class="row-check" onchange="toggleSelectAll()"></th>
+                <th>预览</th>
+                <th>图纸类型</th>
+                <th>风格</th>
+                <th style="width:30px;"></th>
+              </tr>
+            </thead>
+            <tbody id="batch-files-list"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-secondary btn-sm" onclick="openStyleManager()">🏷 批量标签</button>
+            <button class="btn btn-secondary btn-sm" onclick="openTypeManager()">📐 批量类型</button>
+          </div>
+          <button class="btn btn-primary" id="batch-import-btn" onclick="submitBatchUpload()">📥 开始导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Style Manager Modal -->
+<div class="modal-overlay" id="style-modal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3>批量标签管理</h3>
+      <button class="modal-close" onclick="closeModal('style-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">已选择 <strong id="style-count">0</strong> 张图片（从所有标签中选择），选中标签将应用到所有图片</p>
+      <div class="cards-grid" id="style-cards"></div>
+      <div class="add-style-row">
+        <input type="text" id="new-style-name" placeholder="输入新风格名称">
+        <button class="btn btn-primary btn-sm" onclick="addNewStyle()">+ 添加</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('style-modal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmStyleSelection()">✓ 确认应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- Type Manager Modal -->
+<div class="modal-overlay" id="type-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h3>批量图纸类型</h3>
+      <button class="modal-close" onclick="closeModal('type-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">为所有选中的图片统一设置图纸类型</p>
+      <div class="cards-grid" style="grid-template-columns:repeat(2,1fr);" id="type-cards"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('type-modal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmTypeSelection()">✓ 确认应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- Machine Edit Modal -->
+<div class="modal-overlay" id="machine-modal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 id="machine-modal-title">编辑机型</h3>
+      <button class="modal-close" onclick="closeModal('machine-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="machine-edit-value">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="font-size:13px;color:#9ca3af;margin-bottom:6px;display:block;">机型ID</label>
+        <input type="text" id="machine-edit-id" style="width:100%;padding:8px 10px;background:#1f1f1f;border:1px solid #333;color:#e2e2e2;border-radius:6px;" readonly>
+      </div>
+      <div class="form-group" style="margin-bottom:16px;">
+        <label style="font-size:13px;color:#9ca3af;margin-bottom:6px;display:block;">显示名称</label>
+        <input type="text" id="machine-edit-label" style="width:100%;padding:8px 10px;background:#1f1f1f;border:1px solid #333;color:#e2e2e2;border-radius:6px;">
+      </div>
+      <div class="form-group">
+        <label style="font-size:13px;color:#9ca3af;margin-bottom:8px;display:block;">支持的图纸类型</label>
+        <div style="display:flex;gap:12px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="machine-type-vector" value="vector">
+            <span style="font-size:14px;">矢量图</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="machine-type-bitmap" value="bitmap">
+            <span style="font-size:14px;">Jarvis位图</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="machine-type-relief" value="depth">
+            <span style="font-size:14px;">浮雕深度图</span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('machine-modal')">取消</button>
+      <button class="btn btn-primary" onclick="saveMachine()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sample Modal -->
+<div class="modal-overlay" id="sample-modal">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-header">
+      <h3 id="sample-modal-title">添加样本</h3>
+      <button class="modal-close" onclick="closeModal('sample-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="sample-form" onsubmit="saveSample(event)">
+        <input type="hidden" name="id" id="sample-id">
+
+        <div class="form-row">
+          <div class="field">
+            <label>机型 *</label>
+            <select name="machine" id="sample-machine" required onchange="onSampleMachineChange()">
+              <option value="">请选择机型</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>材质 *</label>
+            <select name="material" id="sample-material" required>
+              <option value="">请选择材质</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>图纸类型 *</label>
+            <select name="drawing_type" id="sample-drawing-type" required onchange="onSampleDrawingTypeChange()">
+              <option value="">请选择图纸类型</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="params-box">
+          <h4 id="params-box-title">📋 参考参数</h4>
+          <div class="params-grid" id="params-grid"></div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div style="font-size:12px;font-weight:600;color:#6b7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">📷 雕刻参考图</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+
+            <!-- 参考参数 -->
+            <div>
+              <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;">参考参数</div>
+              <div id="ref-image-upload-area" style="display:none;margin-bottom:6px;">
+                <div class="drop-zone" id="ref-drop-zone" onclick="document.getElementById('ref-file-input').click()" style="padding:14px 10px;margin-bottom:0;">
+                  <input type="file" id="ref-file-input" accept="image/*" style="display:none" onchange="handleRefFileSelect(this.files[0])">
+                  <p style="font-size:12px;margin:0;">点击或拖拽上传</p>
+                </div>
+              </div>
+              <div id="ref-image-preview-area" style="display:none;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                  <img id="ref-img-thumb" src="" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer;" onclick="openImgLightbox(this.src)">
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="changeRefImage()">换图</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="clearRefImage()">删除</button>
+                  </div>
+                </div>
+              </div>
+              <div id="ref-image-empty" style="border:1px dashed #d1d5db;border-radius:8px;padding:14px 8px;text-align:center;color:#9ca3af;font-size:12px;cursor:pointer;" onclick="document.getElementById('ref-file-input-empty').click()">
+                <input type="file" id="ref-file-input-empty" accept="image/*" style="display:none" onchange="handleRefFileSelect(this.files[0])">
+                上传参考图
+              </div>
+            </div>
+
+            <!-- 浅度效果 -->
+            <div>
+              <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;">浅度效果</div>
+              <div id="shallow-image-upload-area" style="display:none;margin-bottom:6px;">
+                <div class="drop-zone" id="shallow-drop-zone" onclick="document.getElementById('shallow-file-input').click()" style="padding:14px 10px;margin-bottom:0;">
+                  <input type="file" id="shallow-file-input" accept="image/*" style="display:none" onchange="handleShallowFileSelect(this.files[0])">
+                  <p style="font-size:12px;margin:0;">点击或拖拽上传</p>
+                </div>
+              </div>
+              <div id="shallow-image-preview-area" style="display:none;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                  <img id="shallow-img-thumb" src="" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer;" onclick="openImgLightbox(this.src)">
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="changeShallowImage()">换图</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="clearShallowImage()">删除</button>
+                  </div>
+                </div>
+              </div>
+              <div id="shallow-image-empty" style="border:1px dashed #d1d5db;border-radius:8px;padding:14px 8px;text-align:center;color:#9ca3af;font-size:12px;cursor:pointer;" onclick="document.getElementById('shallow-file-input-empty').click()">
+                <input type="file" id="shallow-file-input-empty" accept="image/*" style="display:none" onchange="handleShallowFileSelect(this.files[0])">
+                上传浅度效果图
+              </div>
+            </div>
+
+            <!-- 深度效果 -->
+            <div>
+              <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;">深度效果</div>
+              <div id="deep-image-upload-area" style="display:none;margin-bottom:6px;">
+                <div class="drop-zone" id="deep-drop-zone" onclick="document.getElementById('deep-file-input').click()" style="padding:14px 10px;margin-bottom:0;">
+                  <input type="file" id="deep-file-input" accept="image/*" style="display:none" onchange="handleDeepFileSelect(this.files[0])">
+                  <p style="font-size:12px;margin:0;">点击或拖拽上传</p>
+                </div>
+              </div>
+              <div id="deep-image-preview-area" style="display:none;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                  <img id="deep-img-thumb" src="" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #e5e7eb;cursor:pointer;" onclick="openImgLightbox(this.src)">
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="changeDeepImage()">换图</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="clearDeepImage()">删除</button>
+                  </div>
+                </div>
+              </div>
+              <div id="deep-image-empty" style="border:1px dashed #d1d5db;border-radius:8px;padding:14px 8px;text-align:center;color:#9ca3af;font-size:12px;cursor:pointer;" onclick="document.getElementById('deep-file-input-empty').click()">
+                <input type="file" id="deep-file-input-empty" accept="image/*" style="display:none" onchange="handleDeepFileSelect(this.files[0])">
+                上传深度效果图
+              </div>
+            </div>
+
+          </div>
+        </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('sample-modal')">取消</button>
+      <button class="btn btn-primary" onclick="document.getElementById('sample-form').dispatchEvent(new Event('submit'))">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  const API = '/api';
+
+  // ===== STATE =====
+  let currentDrawingsPage = 1;
+  let currentSamplesPage = 1;
+  const PER_PAGE = 10;
+
+  // Materials loaded from server database (real-time sync with v5)
+  // Colors/surfaces remain local for admin convenience
+  let settings = {
+    materials: [],
+    machines: [],
+    drawingTypes: [],
+    colors: ['brown', 'black', 'white', 'red', 'blue', 'green', 'natural', 'gray'],
+    surfaces: ['smooth', 'rough', 'matte', 'glossy', 'brushed', 'mirror']
+  };
+
+  async function loadSettings() {
+    // Load materials from database table (always synced with v5)
+    try {
+      const res = await fetch(API + '/admin/samples/materials');
+      const mats = await res.json();
+      settings.materials = mats.map(m => m.value || m);
+    } catch (e) {
+      settings.materials = [];
+    }
+    // Load colors/surfaces from localStorage
+    try {
+      const saved = localStorage.getItem('xtool_settings_cs');
+      if (saved) {
+        const cs = JSON.parse(saved);
+        if (cs.colors) settings.colors = cs.colors;
+        if (cs.surfaces) settings.surfaces = cs.surfaces;
+      }
+    } catch (e) {}
+    renderSettingsList('materials', settings.materials);
+    renderSettingsList('colors', settings.colors);
+    renderSettingsList('surfaces', settings.surfaces);
+    // Load machines from database
+    try {
+      const res = await fetch(API + '/admin/samples/machines');
+      settings.machines = await res.json();
+    } catch (e) {
+      settings.machines = [];
+    }
+    // Load drawing types from database
+    try {
+      const res = await fetch(API + '/admin/samples/drawing-types');
+      settings.drawingTypes = await res.json();
+    } catch (e) {
+      settings.drawingTypes = [];
+    }
+    renderMachinesList();
+    renderDrawingTypesList();
+    populateSelects();
+  }
+
+  function saveSettings() {
+    // Materials saved to server, colors/surfaces stay local
+    localStorage.setItem('xtool_settings_cs', JSON.stringify({ colors: settings.colors, surfaces: settings.surfaces }));
+  }
+
+  // Batch upload
+  let batchFiles = [];
+  let batchStyles = {}; // index -> style
+  let batchTypes = {};  // index -> type
+  let batchSelected = {}; // index -> bool (checkbox state)
+
+  // Sample edit
+  let editingSampleId = null;
+  let currentSampleTab = 'shallow';
+
+  // ===== THREE REFERENCE IMAGES (ref / shallow / deep) =====
+  let currentRefImagePath = '';
+  let currentShallowImagePath = '';
+  let currentDeepImagePath = '';
+
+  function resetRefImageUI() {
+    currentRefImagePath = '';
+    const empty = document.getElementById('ref-image-empty');
+    const preview = document.getElementById('ref-image-preview-area');
+    const drop = document.getElementById('ref-drop-zone');
+    if (empty) empty.style.display = 'block';
+    if (preview) preview.style.display = 'none';
+    if (drop) drop.style.display = 'none';
+  }
+
+  function resetShallowImageUI() {
+    currentShallowImagePath = '';
+    document.getElementById('shallow-image-empty').style.display = 'block';
+    document.getElementById('shallow-image-preview-area').style.display = 'none';
+    document.getElementById('shallow-drop-zone').style.display = 'none';
+  }
+
+  function resetDeepImageUI() {
+    currentDeepImagePath = '';
+    document.getElementById('deep-image-empty').style.display = 'block';
+    document.getElementById('deep-image-preview-area').style.display = 'none';
+    document.getElementById('deep-drop-zone').style.display = 'none';
+  }
+
+  function resetAllImageUI() {
+    resetRefImageUI();
+    resetShallowImageUI();
+    resetDeepImageUI();
+  }
+
+  function setRefImageUI(path) {
+    currentRefImagePath = path || '';
+    if (path) {
+      const empty = document.getElementById('ref-image-empty');
+      const drop = document.getElementById('ref-drop-zone');
+      const preview = document.getElementById('ref-image-preview-area');
+      const thumb = document.getElementById('ref-img-thumb');
+      if (empty) empty.style.display = 'none';
+      if (drop) drop.style.display = 'block';
+      if (preview) preview.style.display = 'flex';
+      if (thumb) thumb.src = '/public' + path;
+    } else {
+      resetRefImageUI();
+    }
+  }
+
+  function setShallowImageUI(path) {
+    currentShallowImagePath = path || '';
+    if (path) {
+      document.getElementById('shallow-image-empty').style.display = 'none';
+      document.getElementById('shallow-drop-zone').style.display = 'block';
+      document.getElementById('shallow-image-preview-area').style.display = 'flex';
+      document.getElementById('shallow-img-thumb').src = '/public' + path;
+    } else {
+      resetShallowImageUI();
+    }
+  }
+
+  function setDeepImageUI(path) {
+    currentDeepImagePath = path || '';
+    if (path) {
+      document.getElementById('deep-image-empty').style.display = 'none';
+      document.getElementById('deep-drop-zone').style.display = 'block';
+      document.getElementById('deep-image-preview-area').style.display = 'flex';
+      document.getElementById('deep-img-thumb').src = '/public' + path;
+    } else {
+      resetDeepImageUI();
+    }
+  }
+
+  function handleRefFileSelect(file) {
+    console.log('[handleRefFileSelect] file:', file);
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    console.log('[handleRefFileSelect] posting to', API + '/admin/samples/upload-ref-image');
+    fetch(API + '/admin/samples/upload-ref-image', { method: 'POST', body: formData })
+      .then(r => { console.log('[handleRefFileSelect] status:', r.status); return r.json(); })
+      .then(d => {
+        console.log('[handleRefFileSelect] response:', d);
+        if (d.success) {
+          currentRefImagePath = d.path;
+          const empty = document.getElementById('ref-image-empty');
+          const drop = document.getElementById('ref-drop-zone');
+          const preview = document.getElementById('ref-image-preview-area');
+          const thumb = document.getElementById('ref-img-thumb');
+          if (empty) empty.style.display = 'none';
+          if (drop) drop.style.display = 'block';
+          if (preview) preview.style.display = 'flex';
+          if (thumb) thumb.src = '/public' + d.path;
+          showToast('参考图上传成功', 'success');
+        } else {
+          showToast(d.error || '上传失败', 'error');
+        }
+      })
+      .catch(e => { console.error('[handleRefFileSelect] error:', e); showToast('上传失败: ' + e.message, 'error'); });
+  }
+
+  function handleShallowFileSelect(file) {
+    console.log('[handleShallowFileSelect] file:', file);
+    if (!file) { console.log('[handleShallowFileSelect] no file, returning'); return; }
+    const formData = new FormData();
+    formData.append('file', file);
+    console.log('[handleShallowFileSelect] fetching...');
+    fetch(API + '/admin/samples/upload-ref-image-shallow', { method: 'POST', body: formData })
+      .then(r => { console.log('[handleShallowFileSelect] response status:', r.status); return r.json(); })
+      .then(d => {
+        console.log('[handleShallowFileSelect] response data:', d);
+        if (d.success) {
+          currentShallowImagePath = d.path;
+          document.getElementById('shallow-image-empty').style.display = 'none';
+          document.getElementById('shallow-drop-zone').style.display = 'block';
+          document.getElementById('shallow-image-preview-area').style.display = 'flex';
+          document.getElementById('shallow-img-thumb').src = '/public' + d.path;
+          showToast('浅度效果图上传成功', 'success');
+        } else {
+          showToast(d.error || '上传失败', 'error');
+        }
+      })
+      .catch(e => { console.error('[handleShallowFileSelect] error:', e); showToast('上传失败: ' + e.message, 'error'); });
+  }
+
+  function handleDeepFileSelect(file) {
+    console.log('[handleDeepFileSelect] file:', file);
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    fetch(API + '/admin/samples/upload-ref-image-deep', { method: 'POST', body: formData })
+      .then(r => { console.log('[handleDeepFileSelect] status:', r.status); return r.json(); })
+      .then(d => {
+        console.log('[handleDeepFileSelect] data:', d);
+        if (d.success) {
+          currentDeepImagePath = d.path;
+          document.getElementById('deep-image-empty').style.display = 'none';
+          document.getElementById('deep-drop-zone').style.display = 'block';
+          document.getElementById('deep-image-preview-area').style.display = 'flex';
+          document.getElementById('deep-img-thumb').src = '/public' + d.path;
+          showToast('深度效果图上传成功', 'success');
+        } else {
+          showToast(d.error || '上传失败', 'error');
+        }
+      })
+      .catch(e => { console.error('[handleDeepFileSelect] error:', e); showToast('上传失败: ' + e.message, 'error'); });
+  }
+
+  function changeRefImage()  { document.getElementById('ref-file-input').click(); }
+  function changeShallowImage()  { document.getElementById('shallow-file-input').click(); }
+  function changeDeepImage()  { document.getElementById('deep-file-input').click(); }
+  function clearRefImage()   { currentRefImagePath = '';   resetRefImageUI(); }
+  function clearShallowImage() { currentShallowImagePath = ''; resetShallowImageUI(); }
+  function clearDeepImage()   { currentDeepImagePath = '';   resetDeepImageUI(); }
+
+  function initRefDropZone() {
+    const dz = document.getElementById('ref-drop-zone');
+    if (!dz) return;
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); if (e.dataTransfer.files.length) handleRefFileSelect(e.dataTransfer.files[0]); });
+    const empty = document.getElementById('ref-image-empty');
+    if (empty) {
+      empty.addEventListener('dragover', e => { e.preventDefault(); empty.style.borderColor = '#28be44'; });
+      empty.addEventListener('dragleave', () => empty.style.borderColor = '#d1d5db');
+      empty.addEventListener('drop', e => { e.preventDefault(); empty.style.borderColor = '#d1d5db'; if (e.dataTransfer.files.length) handleRefFileSelect(e.dataTransfer.files[0]); });
+    }
+  }
+
+  function initShallowDropZone() {
+    const dz = document.getElementById('shallow-drop-zone');
+    if (!dz) return;
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); if (e.dataTransfer.files.length) handleShallowFileSelect(e.dataTransfer.files[0]); });
+    const empty = document.getElementById('shallow-image-empty');
+    if (empty) {
+      empty.addEventListener('dragover', e => { e.preventDefault(); empty.style.borderColor = '#28be44'; });
+      empty.addEventListener('dragleave', () => empty.style.borderColor = '#d1d5db');
+      empty.addEventListener('drop', e => { e.preventDefault(); empty.style.borderColor = '#d1d5db'; if (e.dataTransfer.files.length) handleShallowFileSelect(e.dataTransfer.files[0]); });
+    }
+  }
+
+  function initDeepDropZone() {
+    const dz = document.getElementById('deep-drop-zone');
+    if (!dz) return;
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); if (e.dataTransfer.files.length) handleDeepFileSelect(e.dataTransfer.files[0]); });
+    const empty = document.getElementById('deep-image-empty');
+    if (empty) {
+      empty.addEventListener('dragover', e => { e.preventDefault(); empty.style.borderColor = '#28be44'; });
+      empty.addEventListener('dragleave', () => empty.style.borderColor = '#d1d5db');
+      empty.addEventListener('drop', e => { e.preventDefault(); empty.style.borderColor = '#d1d5db'; if (e.dataTransfer.files.length) handleDeepFileSelect(e.dataTransfer.files[0]); });
+    }
+  }
+
+  // ===== INIT =====
+  document.addEventListener('DOMContentLoaded', () => {
+    loadDrawings();
+    loadSamples();
+    loadSettings();
+    initDropZone();
+    initRefDropZone();
+    initShallowDropZone();
+    initDeepDropZone();
+    resetAllImageUI();
+    loadStyleOptions();
+    loadAllStyles().then(() => {
+      console.log('[INIT] allStyles after load:', allStyles);
+      buildStyleCards();
+      buildTypeCards();
+    });
+  });
+
+  // ===== TAB SWITCHING =====
+  function showTab(tab) {
+    ['drawings', 'samples', 'settings', 'admin'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+    });
+  }
+
+  // ===== TOAST =====
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    setTimeout(() => t.className = '', 3000);
+  }
+
+  // ===== MODAL HELPERS =====
+  function openModal(id) { document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  // ===== LIGHTBOX =====
+  function openImgLightbox(src) {
+    if (!src) return;
+    let lb = document.getElementById('img-lightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'img-lightbox';
+      lb.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:pointer;';
+      lb.innerHTML = '<img id="lightbox-img" style="max-width:90%;max-height:90%;border-radius:8px;cursor:default;">';
+      lb.addEventListener('click', () => lb.remove());
+      document.body.appendChild(lb);
+    }
+    document.getElementById('lightbox-img').src = src;
+    lb.style.display = 'flex';
+  }
+
+  // ===== DRAWINGS =====
+  // typeLabels is built dynamically from settings.drawingTypes
+  const typeLabels = {};
+  function refreshTypeLabels() {
+    const map = {};
+    (settings.drawingTypes || []).forEach(dt => { map[dt.value] = dt.label || dt.value; });
+    Object.keys(typeLabels).forEach(k => delete typeLabels[k]);
+    Object.assign(typeLabels, map);
+  }
+  const styleLabels = { default: '默认', cute: '可爱风', digital: '数码风', realistic: '写实风', geometric: '几何风', vintage: '复古风', minimal: '简约风', other: '其他' };
+
+  // Load style filter options dynamically from database
+  async function loadStyleOptions() {
+    try {
+      const res = await fetch(API + '/admin/drawings/styles');
+      const styles = await res.json();
+      const select = document.getElementById('filter-style');
+      const current = select.value;
+      select.innerHTML = '<option value="">所有风格</option>';
+      styles.forEach(function(s) {
+        const label = styleLabels[s] || s;
+        select.innerHTML += '<option value="' + s + '">' + label + '</option>';
+      });
+      if (styles.indexOf(current) !== -1) select.value = current;
+    } catch (e) {}
+  }
+
+
+  // Load style filter options after each drawings upload
+  async function loadDrawings() {
+    const type = document.getElementById('filter-type').value;
+    const style = document.getElementById('filter-style').value;
+    const tb = document.getElementById('drawings-body');
+
+    let url = API + '/admin/drawings?page=' + currentDrawingsPage + '&limit=' + PER_PAGE;
+    if (type) url += '&type=' + encodeURIComponent(type);
+    if (style) url += '&style=' + encodeURIComponent(style);
+
+    tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:40px;">加载中...</td></tr>';
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+
+      document.getElementById('drawings-info').textContent =
+        '当前显示 ' + data.length + ' 个图纸' + (type || style ? ' (已筛选)' : '');
+
+      if (data.length === 0) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:40px;">暂无数据</td></tr>';
+        document.getElementById('drawings-pagination').style.display = 'none';
+        return;
+      }
+
+      tb.innerHTML = data.map(d => {
+        const dbPath = d.filepath.startsWith('/public') ? d.filepath.substring(7) : d.filepath;
+        const imgSrc = '/public' + dbPath;
+        const styles = (d.style || 'default').split(',');
+        const primary = styles[0];
+        const styleText = styleLabels[primary] || primary;
+        const extra = styles.length > 1 ? ' +' + (styles.length - 1) : '';
+        const badgeClass = 'badge badge-' + primary;
+        var fallback = (d.type !== 'vector') ? ' data-fallback="/public/uploads/drawings/vector/' + dbPath.split('/').pop() + '"' : '';
+        return '<tr>' +
+          '<td><img src="' + imgSrc + '" class="thumb"' + fallback + ' onclick="window.open(\'\'' + imgSrc + '\',\'_blank\')" onerror="setFallbackThumb(this, \'' + d.type + '\')"></td>' +
+          '<td>' + d.id + '</td>' +
+          '<td><span class="badge badge-' + d.type + '">' + (typeLabels[d.type] || d.type) + '</span></td>' +
+          '<td><span class="' + badgeClass + '">' + styleText + extra + '</span></td>' +
+          '<td><span class="filename" title="' + d.filename + '">' + d.filename + '</span></td>' +
+          '<td><span class="time">' + formatDate(d.created_at) + '</span></td>' +
+          '<td>' +
+            '' +
+            '<a class="action-link delete" onclick="deleteDrawing(' + d.id + ')">🗑 删除</a>' +
+          '</td>' +
+        '</tr>';;
+      }).join('');
+
+      updateDrawingsPagination(data.length);
+    } catch (e) {
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#ef4444;padding:40px;">加载失败: ' + e.message + '</td></tr>';
+    }
+  }
+
+  function updateDrawingsPagination(len) {
+    document.getElementById('drawings-prev').disabled = currentDrawingsPage <= 1;
+    document.getElementById('drawings-next').disabled = len < PER_PAGE;
+    document.getElementById('drawings-page-info').textContent = '第 ' + currentDrawingsPage + ' 页';
+    document.getElementById('drawings-pagination').style.display = 'flex';
+  }
+
+  function goDrawingsPage(p) {
+    if (p < 1) return;
+    currentDrawingsPage = p;
+    loadDrawings();
+  }
+
+  function clearDrawingFilters() {
+    document.getElementById('filter-type').value = '';
+    document.getElementById('filter-style').value = '';
+    currentDrawingsPage = 1;
+    loadDrawings();
+  }
+
+  // Upload drawing
+  function uploadDrawing(e) {
+    e.preventDefault();
+    const form = document.getElementById('upload-form');
+    const fd = new FormData(form);
+    // Reorder: send text fields BEFORE the file, so multer sees req.body.type in destination()
+    var type = fd.get('type');
+    var style = fd.get('style');
+    var desc = fd.get('description');
+    var file = fd.get('file');
+    fd.delete('type'); fd.delete('style'); fd.delete('description'); fd.delete('file');
+    if (type)   fd.append('type', type);
+    if (style)  fd.append('style', style);
+    if (desc)   fd.append('description', desc);
+    if (file)  fd.append('file', file);
+    fetch(API + '/admin/drawings', { method: 'POST', body: fd })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          showToast('上传成功');
+          closeModal('upload-modal');
+          form.reset();
+          document.getElementById('upload-preview-img').style.display = 'none';
+          currentDrawingsPage = 1;
+          loadDrawings();
+          loadStyleOptions();
+        } else {
+          showToast(d.error || '上传失败', 'error');
+        }
+      })
+      .catch(e => showToast('上传失败: ' + e.message, 'error'));
+  }
+
+  function previewUploadImg(input) {
+    const img = document.getElementById('upload-preview-img');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = ev => { img.src = ev.target.result; img.style.display = 'block'; };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // Edit drawing
+  async function editDrawing(id) {
+    const res = await fetch(API + '/admin/drawings/' + id);
+    const d = await res.json();
+    document.getElementById('edit-drawing-id').value = d.id;
+    document.getElementById('edit-drawing-type').value = d.type;
+    // Dynamically populate style select
+    const styleSelect = document.getElementById('edit-drawing-style');
+    styleSelect.innerHTML = '';
+    const styles = await fetch(API + '/admin/drawings/styles').then(r => r.json());
+    styles.forEach(function(s) {
+      const label = styleLabels[s] || s;
+      styleSelect.innerHTML += '<option value="' + s + '">' + label + '</option>';
+    });
+    styleSelect.value = (d.style || 'default').split(',')[0];
+    document.getElementById('edit-drawing-desc').value = d.description || '';
+    document.getElementById('edit-drawing-filename').textContent = '文件: ' + d.filename;
+    openModal('edit-drawing-modal');
+  }
+
+  function updateDrawing(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit-drawing-id').value;
+    const data = {
+      type: document.getElementById('edit-drawing-type').value,
+      style: document.getElementById('edit-drawing-style').value,
+      description: document.getElementById('edit-drawing-desc').value
+    };
+    fetch(API + '/admin/drawings/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          showToast('保存成功');
+          closeModal('edit-drawing-modal');
+          loadDrawings();
+          loadStyleOptions();
+        }
+      })
+      .catch(e => showToast('保存失败', 'error'));
+  }
+
+  // Delete drawing
+  function deleteDrawing(id) {
+    if (!confirm('确定要删除这个图纸吗？')) return;
+    fetch(API + '/admin/drawings/' + id, { method: 'DELETE' })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          showToast('已删除');
+          loadDrawings();
+          loadStyleOptions();
+        }
+      })
+      .catch(e => showToast('删除失败', 'error'));
+  }
+
+  // ===== BATCH UPLOAD =====
+  function openBatchUploadModal() {
+    batchFiles = [];
+    batchStyles = {};
+    batchTypes = {};
+    document.getElementById('batch-files-list').innerHTML = '';
+    document.getElementById('batch-file-list-container').style.display = 'none';
+    openModal('batch-modal');
+  }
+
+  function initDropZone() {
+    const dz = document.getElementById('drop-zone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('drag-over');
+      handleBatchFiles(e.dataTransfer.files);
+    });
+  }
+
+  function handleBatchFiles(files) {
+    const newFiles = Array.from(files).filter(f => f.type.startsWith('image/'));
+    const startIdx = batchFiles.length;
+    batchFiles.push(...newFiles);
+    // Initialize defaults and select state for new files
+    newFiles.forEach((_, offset) => {
+      const i = startIdx + offset;
+      batchStyles[i] = 'default';
+      batchTypes[i] = 'vector';
+      batchSelected[i] = true;
+    });
+    renderBatchList();
+  }
+
+  function renderBatchList() {
+    const container = document.getElementById('batch-files-list');
+    const countEl = document.getElementById('batch-count');
+    const wrapper = document.getElementById('batch-file-list-container');
+    const selectAllEl = document.getElementById('batch-select-all');
+
+    if (batchFiles.length === 0) {
+      wrapper.style.display = 'none';
+      return;
+    }
+    wrapper.style.display = 'block';
+    countEl.textContent = batchFiles.length;
+    const selectedCount = Object.values(batchSelected).filter(Boolean).length;
+    selectAllEl.checked = selectedCount > 0 && selectedCount === batchFiles.length;
+    selectAllEl.indeterminate = selectedCount > 0 && selectedCount < batchFiles.length;
+
+    // Sync checkbox states without touching img elements
+    const rows = container.querySelectorAll('tr[data-index]');
+    rows.forEach(row => {
+      const i = parseInt(row.getAttribute('data-index'));
+      const cb = row.querySelector('.row-check');
+      if (cb) cb.checked = !!batchSelected[i];
+      // Update type/style selects and labels
+      const type = batchTypes[i] || 'vector';
+      const style = batchStyles[i] || 'default';
+      const typeSel = row.querySelector('.batch-type-sel');
+      const styleSpan = row.querySelector('.batch-style-label');
+      if (typeSel) typeSel.value = type;
+      if (styleSpan) styleSpan.textContent = style.split(',').map(s => styleLabels[s] || s).join(', ');
+    });
+
+    // Append new rows for files not yet in DOM
+    const existingIndices = new Set(Array.from(rows).map(r => parseInt(r.getAttribute('data-index'))));
+    batchFiles.forEach((f, i) => {
+      if (!existingIndices.has(i)) {
+        const style = batchStyles[i] || 'default';
+        const type = batchTypes[i] || 'vector';
+        const checked = batchSelected[i] ? 'checked' : '';
+        const styleText = style.split(',').map(s => styleLabels[s] || s).join(', ');
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-index', i);
+        tr.innerHTML = '<td><input type="checkbox" class="row-check" ' + checked + ' onchange="toggleBatchCheck(' + i + ')"></td>' +
+          '<td><img class="batch-thumb" data-idx="' + i + '" alt=""></td>' +
+          '<td><select class="batch-type-sel" onchange="onRowTypeChange(' + i + ', this.value)">' +
+            '<option value="vector"' + (type==='vector'?' selected':'') + '>矢量图</option>' +
+            '<option value="bitmap"' + (type==='bitmap'?' selected':'') + '>位图</option>' +
+            '<option value="depth"' + (type==='depth'?' selected':'') + '>深度图</option>' +
+          '</select></td>' +
+          '<td><span class="batch-style-label" data-idx="' + i + '">' + styleText + '</span></td>' +
+          '<td><button class="del-btn" onclick="removeBatchFile(' + i + ')">×</button></td>';
+        container.appendChild(tr);
+        // Start thumbnail load
+        const img = tr.querySelector('.batch-thumb');
+        const reader = new FileReader();
+        reader.onload = ev => { img.src = ev.target.result; };
+        reader.readAsDataURL(f);
+      }
+    });
+  }
+
+  function toggleBatchCheck(i) {
+    batchSelected[i] = !batchSelected[i];
+    updateSelectAllState();
+  }
+
+  function toggleSelectAll() {
+    const checked = document.getElementById('batch-select-all').checked;
+    batchFiles.forEach((_, i) => { batchSelected[i] = checked; });
+    document.querySelectorAll('.row-check').forEach(cb => { cb.checked = checked; });
+    updateSelectAllState();
+  }
+
+  function updateSelectAllState() {
+    const selectAllEl = document.getElementById('batch-select-all');
+    const selectedCount = Object.values(batchSelected).filter(Boolean).length;
+    if (!selectAllEl) return;
+    selectAllEl.checked = selectedCount > 0 && selectedCount === batchFiles.length;
+    selectAllEl.indeterminate = selectedCount > 0 && selectedCount < batchFiles.length;
+  }
+
+  function onRowTypeChange(i, val) { batchTypes[i] = val; }
+  function onRowStyleChange(i, val) { batchStyles[i] = val; }
+
+  function removeBatchFile(i) {
+    batchFiles.splice(i, 1);
+    delete batchStyles[String(i)];
+    delete batchTypes[String(i)];
+    delete batchSelected[String(i)];
+    // Reindex: remap all keys > i down by 1, drop key == i
+    const reindex = (obj) => {
+      const n = {};
+      Object.keys(obj).forEach(k => {
+        const keyNum = parseInt(k);
+        if (keyNum < i) n[keyNum] = obj[keyNum];
+        else if (keyNum > i) n[keyNum - 1] = obj[keyNum];
+      });
+      return n;
+    };
+    batchStyles = reindex(batchStyles);
+    batchTypes = reindex(batchTypes);
+    batchSelected = reindex(batchSelected);
+    renderBatchList();
+  }
+
+  function clearBatchFiles() {
+    batchFiles = [];
+    batchStyles = {};
+    batchTypes = {};
+    batchSelected = {};
+    renderBatchList();
+  }
+
+  // Style manager - loaded from server
+  let allStyles = [];
+
+  async function loadAllStyles() {
+    try {
+      const res = await fetch(API + '/admin/drawings/styles');
+      allStyles = await res.json();
+      console.log('[loadAllStyles] fetched:', allStyles);
+    } catch (e) {
+      allStyles = ['default','cute','digital','realistic','geometric','vintage','minimal','other'];
+      console.log('[loadAllStyles] error, fallback:', allStyles);
+    }
+  }
+
+  function buildStyleCards() {
+    const container = document.getElementById('style-cards');
+    console.log('[buildStyleCards] allStyles length:', allStyles.length, allStyles);
+    if (!container) { console.error('[buildStyleCards] container not found!'); return; }
+    const html = allStyles.map(s => {
+      return '<div class="style-card" data-style="' + s + '" onclick="toggleStyleCard(this)">' +
+        '<div>' + (styleLabels[s] || s) + '</div>' +
+        '<div class="card-check">&#10003;</div>' +
+      '</div>';
+    }).join('');
+    container.innerHTML = html;
+  }
+
+  function toggleStyleCard(el) {
+    el.classList.toggle('selected');
+  }
+
+async function openStyleManager() {
+    document.getElementById('style-count').textContent = Object.values(batchSelected).filter(Boolean).length;
+    await loadAllStyles();
+    buildStyleCards();
+    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+    openModal('style-modal');
+  }
+
+  async function addNewStyle() {
+    const input = document.getElementById('new-style-name');
+    const val = input.value.trim().toLowerCase();
+    if (!val) return;
+    try {
+      await fetch(API + '/admin/drawings/styles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: val })
+      });
+      await loadAllStyles();
+      buildStyleCards();
+    } catch (e) { showToast('添加失败', 'error'); }
+    input.value = '';
+  }
+
+  function confirmStyleSelection() {
+    const selected = document.querySelectorAll('.style-card.selected');
+    if (selected.length === 0) { showToast('请至少选择一个标签', 'error'); return; }
+    const styles = Array.from(selected).map(el => el.dataset.style).join(',');
+    // Apply to checked rows only, or all if none checked
+    const hasChecked = Object.values(batchSelected).some(v => v);
+    const targets = hasChecked ?
+      batchFiles.map((_, i) => i).filter(i => batchSelected[i]) :
+      batchFiles.map((_, i) => i);
+    targets.forEach(i => { batchStyles[i] = styles; });
+    closeModal('style-modal');
+    renderBatchList();
+  }
+
+  // Type manager
+  const allTypes = ['vector', 'bitmap', 'depth'];
+
+  function buildTypeCards() {
+    const container = document.getElementById('type-cards');
+    const typeIcons = {};
+    container.innerHTML = allTypes.map(t => {
+      return '<div class="type-card" data-type="' + t + '" onclick="selectTypeCard(this)">' +
+        
+        '<div>' + (typeLabels[t] || t) + '</div>' +
+        '<div class="card-check">✓</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function selectTypeCard(el) {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function openTypeManager() {
+    buildTypeCards();
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+    openModal('type-modal');
+  }
+
+  function confirmTypeSelection() {
+    const selected = document.querySelector('.type-card.selected');
+    if (!selected) { showToast('请选择一个图纸类型', 'error'); return; }
+    const type = selected.dataset.type;
+    // Apply to checked rows only, or all if none checked
+    const targets = Object.keys(batchSelected).some(k => batchSelected[k]) ?
+      batchFiles.map((_, i) => i).filter(i => batchSelected[i]) :
+      batchFiles.map((_, i) => i);
+    targets.forEach(i => { batchTypes[i] = type; });
+    closeModal('type-modal');
+    renderBatchList();
+  }
+
+  // Submit batch - upload only checked items, one by one
+  async function submitBatchUpload() {
+    const toUpload = batchFiles.map((_, i) => i).filter(i => batchSelected[i]);
+    if (toUpload.length === 0) { showToast('请先勾选要导入的图片', 'error'); return; }
+
+    const btn = document.getElementById('batch-import-btn');
+    btn.disabled = true;
+    btn.textContent = '导入中...';
+
+    let success = 0, fail = 0;
+    for (const i of toUpload) {
+      const style = batchStyles[i] || 'default';
+      const type = batchTypes[i] || 'vector';
+      const fd = new FormData();
+      fd.append('type', type);
+      fd.append('style', style);
+      fd.append('file', batchFiles[i]);
+      try {
+        const res = await fetch(API + '/admin/drawings', { method: 'POST', body: fd });
+        const d = await res.json();
+        if (d.success) success++;
+        else fail++;
+      } catch (e) { fail++; }
+    }
+
+    btn.disabled = false;
+    btn.textContent = '📥 开始导入';
+    showToast('导入完成: ' + success + ' 成功, ' + fail + ' 失败' + (fail > 0 ? ' (请重试)' : ''));
+    closeModal('batch-modal');
+    currentDrawingsPage = 1;
+    loadDrawings();
+    loadStyleOptions();
+  }
+
+
+  // ===== SAMPLES =====
+  async function loadSamples() {
+    const material = document.getElementById('filter-material').value;
+    const drawingType = document.getElementById('filter-sample-type').value;
+    const machine = document.getElementById('filter-sample-machine').value;
+    const tb = document.getElementById('samples-body');
+
+    let url = API + '/admin/samples?page=' + currentSamplesPage + '&limit=' + PER_PAGE;
+    if (material) url += '&material=' + encodeURIComponent(material);
+    if (drawingType) url += '&drawing_type=' + encodeURIComponent(drawingType);
+    if (machine) url += '&machine=' + encodeURIComponent(machine);
+
+    tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:40px;">加载中...</td></tr>';
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+
+      document.getElementById('samples-info').textContent = '当前显示 ' + data.length + ' 个样本';
+
+      if (data.length === 0) {
+        tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:40px;">暂无数据</td></tr>';
+        document.getElementById('samples-pagination').style.display = 'none';
+        return;
+      }
+
+      tb.innerHTML = data.map(s => {
+        return '<tr>' +
+          '<td>' + s.id + '</td>' +
+          '<td>' + (s.material || '-') + '</td>' +
+          '<td><span class="badge badge-' + s.drawing_type + '">' + (typeLabels[s.drawing_type] || s.drawing_type) + '</span></td>' +
+          '<td>' + (s.machine || 'F2U UV') + '</td>' +
+          '<td>' + formatSampleParams(s) + '</td>' +
+          '<td>' +
+            '<a class="action-link edit" onclick="editSample(' + s.id + ')">✏️ 编辑</a>' +
+            '<a class="action-link delete" onclick="deleteSample(' + s.id + ')">🗑 删除</a>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      updateSamplesPagination(data.length);
+    } catch (e) {
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#ef4444;padding:40px;">加载失败: ' + e.message + '</td></tr>';
+    }
+  }
+
+  function formatSampleParams(s) {
+    const dt = s.drawing_type;
+    const mc = s.machine || 'F2U UV';
+    // xTool M2 only supports vector and bitmap
+    if (mc === 'xTool M2' && !['vector', 'bitmap'].includes(dt)) {
+      return '<span style="color:#9ca3af;">—</span>';
+    }
+    const map = PARAMS_MAP[dt];
+    if (!map) return '<span style="color:#9ca3af;">—</span>';
+    return map.items.map(p => {
+      const paramName = p.name.replace('refer_', '');
+      const val = s['refer_' + paramName];
+      return '<span style="margin-right:8px;font-size:12px;color:#6b7280;">' +
+        p.label + ': <b>' + (val !== undefined && val !== null ? val : '-') + '</b>' +
+        (p.unit ? ' ' + p.unit : '') + '</span>';
+    }).join('');
+  }
+
+  function updateSamplesPagination(len) {
+    document.getElementById('samples-prev').disabled = currentSamplesPage <= 1;
+    document.getElementById('samples-next').disabled = len < PER_PAGE;
+    document.getElementById('samples-page-info').textContent = '第 ' + currentSamplesPage + ' 页';
+    document.getElementById('samples-pagination').style.display = 'flex';
+  }
+
+  function goSamplesPage(p) {
+    if (p < 1) return;
+    currentSamplesPage = p;
+    loadSamples();
+  }
+
+  function clearSampleFilters() {
+    ['filter-material', 'filter-sample-type', 'filter-sample-machine'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    currentSamplesPage = 1;
+    loadSamples();
+  }
+
+  // Sample modal
+  function openSampleModal() {
+    editingSampleId = null;
+    sampleSubmitting = false;
+    document.getElementById('sample-modal-title').textContent = '添加样本';
+    document.getElementById('sample-form').reset();
+    populateSelects();
+    document.getElementById('sample-machine').value = '';
+    updateDrawingTypeSelect('', '');
+    renderSampleParams('', '');
+    openModal('sample-modal');
+  }
+
+  // ===== FRONTEND PARAMS MAP (matches xtool_laser_preview_v5.html) =====
+  // All reference params unified under refer_* prefix
+  const PARAMS_MAP = {
+    vector: {
+      label: '矢量图',
+      items: [
+        { name: 'refer_power', label: '功率', unit: '%' },
+        { name: 'refer_speed', label: '速度', unit: 'mm/s' },
+        { name: 'refer_count', label: '次数', unit: '' },
+        { name: 'refer_density', label: '密度', unit: '' },
+        { name: 'refer_freq', label: '频率', unit: 'kHz' }
+      ]
+    },
+    bitmap: {
+      label: 'Jarvis位图',
+      items: [
+        { name: 'refer_power', label: '功率', unit: '%' },
+        { name: 'refer_dot_time', label: '打点时间', unit: 'us' },
+        { name: 'refer_count', label: '次数', unit: '' },
+        { name: 'refer_dpi', label: 'DPI', unit: '' },
+        { name: 'refer_freq', label: '频率', unit: 'kHz' }
+      ]
+    },
+    depth: {
+      label: '浮雕深度图',
+      items: [
+        { name: 'refer_power', label: '功率', unit: '%' },
+        { name: 'refer_speed', label: '速度', unit: 'mm/s' },
+        { name: 'refer_count', label: '次数', unit: '' },
+        { name: 'refer_density', label: '密度', unit: '' },
+        { name: 'refer_freq', label: '频率', unit: 'kHz' }
+      ]
+    },
+    bitmap: {
+      label: 'Jarvis位图',
+      items: [
+        { name: 'refer_power', label: '功率', unit: '%' },
+        { name: 'refer_dot_time', label: '打点时间', unit: 'us' },
+        { name: 'refer_count', label: '次数', unit: '' },
+        { name: 'refer_dpi', label: 'DPI', unit: '' },
+        { name: 'refer_freq', label: '频率', unit: 'kHz' }
+      ]
+    },
+    depth: {
+      label: '深度图',
+      items: [
+        { name: 'refer_power', label: '功率', unit: '%' },
+        { name: 'refer_speed', label: '速度', unit: 'mm/s' },
+        { name: 'refer_count', label: '次数', unit: '' },
+        { name: 'refer_density', label: '密度', unit: '' },
+        { name: 'refer_freq', label: '频率', unit: 'kHz' }
+      ]
+    }
+  };
+
+  const MACHINE_DRAWING_TYPES = {
+    'F2U UV': ['vector', 'bitmap', 'depth'],
+    'xTool M2': ['vector', 'bitmap']
+  };
+
+  function getDrawingTypeOptions(machine) {
+    const m = settings.machines.find(m => m.value === machine);
+    const machineTypes = m && Array.isArray(m.supported_types) ? m.supported_types : [];
+    // Use drawingTypes from DB to filter and label
+    return machineTypes
+      .map(t => {
+        const dt = settings.drawingTypes.find(d => d.value === t);
+        return dt ? { value: dt.value, label: dt.label || dt.value } : null;
+      })
+      .filter(Boolean);
+  }
+
+  function updateDrawingTypeSelect(machine, selectedValue) {
+    const select = document.getElementById('sample-drawing-type');
+    const options = getDrawingTypeOptions(machine);
+    select.innerHTML = '<option value="">请选择图纸类型</option>' +
+      options.map(o => '<option value="' + o.value + '">' + o.label + '</option>').join('');
+    if (selectedValue && options.some(o => o.value === selectedValue)) {
+      select.value = selectedValue;
+    }
+  }
+
+  function renderSampleParams(drawingType, machine, sampleData) {
+    const grid = document.getElementById('params-grid');
+    const title = document.getElementById('params-box-title');
+    if (!drawingType || !machine) {
+      grid.innerHTML = '<div style="color:#9ca3af;font-size:13px;padding:8px 0;">请先选择机型和图纸类型</div>';
+      title.textContent = '📋 参考参数';
+      return;
+    }
+    const map = PARAMS_MAP[drawingType];
+    if (!map) return;
+    title.textContent = '📋 ' + map.label + ' 参考参数';
+    grid.innerHTML = map.items.map(p => {
+      const val = (sampleData && sampleData[p.name] !== undefined) ? sampleData[p.name] : 0;
+      return '<div class="param-field">' +
+        '<label>' + p.label + (p.unit ? ' ' + p.unit : '') + '</label>' +
+        '<input name="' + p.name + '" value="' + val + '" min="0">' +
+      '</div>';
+    }).join('');
+  }
+
+  function onSampleMachineChange() {
+    const machine = document.getElementById('sample-machine').value;
+    updateDrawingTypeSelect(machine, '');
+    document.getElementById('sample-drawing-type').value = '';
+    renderSampleParams('', machine);
+  }
+
+  function onSampleDrawingTypeChange() {
+    const dt = document.getElementById('sample-drawing-type').value;
+    const mc = document.getElementById('sample-machine').value;
+    renderSampleParams(dt, mc);
+  }
+
+  // Sample modal
+  function openSampleModal() {
+    editingSampleId = null;
+    sampleSubmitting = false;
+    document.getElementById('sample-modal-title').textContent = '添加样本';
+    document.getElementById('sample-form').reset();
+    populateSelects();
+    document.getElementById('sample-machine').value = '';
+    updateDrawingTypeSelect('', '');
+    renderSampleParams('', '');
+    resetAllImageUI();
+    // Ensure save button is re-enabled
+    const saveBtn = document.querySelector('#sample-modal .modal-footer .btn-primary');
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '保存'; }
+    openModal('sample-modal');
+  }
+
+  // Edit sample
+  async function editSample(id) {
+    editingSampleId = id;
+    sampleSubmitting = false;
+    const res = await fetch(API + '/admin/samples/' + id);
+    const s = await res.json();
+    document.getElementById('sample-modal-title').textContent = '编辑样本';
+    document.getElementById('sample-id').value = id;
+
+    populateSelects();
+    document.getElementById('sample-material').value = s.material || '';
+    document.getElementById('sample-machine').value = s.machine || 'F2U UV';
+    updateDrawingTypeSelect(s.machine || 'F2U UV', s.drawing_type || '');
+    renderSampleParams(s.drawing_type || '', s.machine || 'F2U UV', s);
+    setRefImageUI(s.image_refer || '');
+    setShallowImageUI(s.image_shallow || '');
+    setDeepImageUI(s.image_deep || '');
+    // Ensure save button is re-enabled
+    const saveBtn = document.querySelector('#sample-modal .modal-footer .btn-primary');
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '保存'; }
+    openModal('sample-modal');
+  }
+
+  // ===== AUTO RECOGNIZE =====
+  const DRAWING_TYPE_MAP = {
+    '矢量图': 'vector',
+    '位图': 'bitmap',
+    '深度图': 'depth'
+  };
+
+
+  const PARAMS_MAP_RECOGNIZE = {
+    vector:    { label:'矢量图',    fields:['refer_power','refer_speed','refer_count','refer_density','refer_freq'] },
+    bitmap:    { label:'位图',       fields:['refer_power','refer_dot_time','refer_count','refer_dpi','refer_freq'] },
+    depth:     { label:'深度图',   fields:['refer_power','refer_speed','refer_count','refer_density','refer_freq'] }
+  };
+
+  const PARAM_NAME_MAP = {
+    '功率': 'power', '速度': 'speed', '次数': 'count', '密度': 'density', '频率': 'freq',
+    '打点时间': 'dot_time', 'dpi': 'dpi', '层高': 'layer_height', '点间距': 'spacing'
+  };
+
+
+  const PARAM_NAME_MAP_REVERSE = {
+    power: '功率', speed: '速度', count: '次数', density: '密度', freq: '频率',
+    dot_time: '打点时间', dpi: 'DPI', layer_height: '层高', spacing: '点间距'
+  };
+
+  function openAutoRecognizeModal() {
+    document.getElementById('auto-recognize-input').value = '';
+    document.getElementById('auto-recognize-preview').innerHTML = '';
+    openModal('auto-recognize-modal');
+  }
+
+  function parseAutoRecognizeText(text) {
+    const results = [];
+    const records = text.split('。').filter(r => r.trim());
+    for (const record of records) {
+      const seg = record.trim();
+      if (!seg) continue;
+      // Split by '、' for machine/material/type header
+      const headerParts = seg.split('：');
+      if (headerParts.length < 2) continue;
+      const meta = headerParts[0].split('、');
+      if (meta.length < 3) continue;
+      const machine = meta[0].trim();
+      const material = meta[1].trim();
+      const typeLabel = meta[2].trim();
+      const drawingType = DRAWING_TYPE_MAP[typeLabel];
+      if (!drawingType) continue;
+
+      const paramsStr = headerParts.slice(1).join('：');
+      const paramPairs = {};
+      const paramParts = paramsStr.split('、');
+      for (const part of paramParts) {
+        const kv = part.split(/(\d+)/);
+        if (kv.length < 2) continue;
+        const key = kv[0].trim();
+        const val = parseFloat(kv[1]) || 0;
+        const fieldName = PARAM_NAME_MAP[key];
+        if (!fieldName) continue;
+        paramPairs[fieldName] = val;
+      }
+
+      results.push({ machine, material, drawingType, paramPairs });
+    }
+    return results;
+  }
+
+  function confirmAutoRecognize() {
+    const text = document.getElementById('auto-recognize-input').value;
+    const parsed = parseAutoRecognizeText(text);
+    if (parsed.length === 0) {
+      showToast('无法解析文本，请检查格式是否正确', 'error');
+      return;
+    }
+    window._autoRecognizing = true;
+    window._autoRecognizeQueue = parsed;
+    window._autoRecognizeIndex = 0;
+    closeModal('auto-recognize-modal');
+    fillNextRecognizeRecord();
+  }
+
+  const MACHINE_MAP_RECOGNIZE = {
+    'xTool M2': 'xTool M2', 'F2U UV': 'F2U UV'
+  };
+
+  function fillNextRecognizeRecord() {
+    const queue = window._autoRecognizeQueue || [];
+    const idx = window._autoRecognizeIndex || 0;
+    if (idx >= queue.length) {
+      showToast('已导入全部 ' + queue.length + ' 条记录');
+      window._autoRecognizing = false;
+      loadSamples();
+      return;
+    }
+    const r = queue[idx];
+    const map = PARAMS_MAP_RECOGNIZE[r.drawingType];
+    editingSampleId = null;
+    document.getElementById('sample-modal-title').textContent = '添加样本 (自动识别 ' + (idx + 1) + '/' + queue.length + ')';
+    document.getElementById('sample-form').reset();
+    populateSelects();
+    // Normalize machine name: M2->xTool M2, F2U->F2U UV, else use as-is
+    const normalizedMachine = MACHINE_MAP_RECOGNIZE[r.machine] || r.machine;
+    document.getElementById('sample-machine').value = normalizedMachine;
+    onSampleMachineChange();
+    document.getElementById('sample-material').value = r.material;
+    document.getElementById('sample-drawing-type').value = r.drawingType;
+    onSampleDrawingTypeChange();
+    setTimeout(() => {
+      for (const field of map.fields) {
+        const shortName = field.replace('refer_', '');
+        const val = r.paramPairs[shortName];
+        if (val !== undefined) {
+          const input = document.querySelector('#params-grid input[name="' + field + '"]');
+          if (input) input.value = val;
+        }
+      }
+      openModal('sample-modal');
+      showToast('请检查第 ' + (idx + 1) + ' 条记录，确认后点保存');
+    }, 60);
+    window._autoRecognizing = true;
+  }
+
+  // Sample modal
+  let sampleSubmitting = false;
+
+  function saveSample(e) {
+    e.preventDefault();
+    if (sampleSubmitting) return;
+    sampleSubmitting = true;
+
+    const form = document.getElementById('sample-form');
+    const fd = new FormData(form);
+    const data = {};
+    fd.forEach((v, k) => data[k] = v);
+
+    // Include reference image path from JS state (not a form field)
+    data.image_refer = currentRefImagePath;
+    data.image_shallow = currentShallowImagePath;
+    data.image_deep = currentDeepImagePath;
+
+    if (editingSampleId) data.id = editingSampleId;
+
+    // Validation
+    if (!data.material || !data.drawing_type) {
+      sampleSubmitting = false;
+      showToast('请填写必填项', 'error');
+      return;
+    }
+
+    const url = editingSampleId ? API + '/admin/samples/' + editingSampleId : API + '/admin/samples';
+    const method = editingSampleId ? 'PUT' : 'POST';
+
+    // Disable save button to prevent double-submit
+    const saveBtn = document.querySelector('#sample-modal .modal-footer .btn-primary');
+    const origText = saveBtn ? saveBtn.textContent : '';
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '保存中...'; }
+
+    fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success !== false) {
+          showToast(editingSampleId ? '保存成功' : '添加成功');
+          closeModal('sample-modal');
+          currentSamplesPage = 1;
+          loadSamples();
+          // If auto-recognize queue has more, continue to next record
+          if (!editingSampleId && window._autoRecognizeQueue && window._autoRecognizeIndex < window._autoRecognizeQueue.length - 1) {
+            window._autoRecognizeIndex++;
+            setTimeout(fillNextRecognizeRecord, 300);
+          } else {
+            window._autoRecognizeQueue = null;
+            window._autoRecognizeIndex = 0;
+            window._autoRecognizing = false;
+          }
+        } else {
+          showToast(d.error || '保存失败', 'error');
+          if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origText; }
+        }
+        sampleSubmitting = false;
+      })
+      .catch(e => {
+        showToast('保存失败: ' + e.message, 'error');
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origText; }
+        sampleSubmitting = false;
+      });
+  }
+
+  function deleteSample(id) {
+    if (!confirm('确定要删除这个样本吗？')) return;
+    fetch(API + '/admin/samples/' + id, { method: 'DELETE' })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) { showToast('已删除'); loadSamples(); }
+      })
+      .catch(e => showToast('删除失败', 'error'));
+  }
+
+  function exportSamples() {
+    fetch(API + '/admin/samples?limit=10000')
+      .then(r => r.json())
+      .then(data => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'samples-export-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        showToast('导出成功');
+      });
+  }
+
+  // ===== SETTINGS =====
+  function renderSettingsList(type, items) {
+    const icons = { materials: '🪵', colors: '🎨', surfaces: '✨' };
+    const ul = document.getElementById(type + '-list');
+    if (!ul) return;
+    ul.innerHTML = items.map(item => {
+      return '<li>' +
+        '<span>' + item + '</span>' +
+        '<button class="del-btn" onclick="removeSetting(\'' + type + '\', \'' + item + '\')">×</button>' +
+      '</li>';
+    }).join('');
+  }
+
+  function addSetting(type) {
+    const input = document.getElementById('new-' + type.slice(0, -1));
+    if (!input) return;
+    const val = input.value.trim();
+    if (!val) return;
+    if (type === 'materials') {
+      // Add to server database, then reload list
+      fetch(API + '/admin/samples/materials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: val })
+      })
+        .then(r => r.json())
+        .then(() => {
+          return fetch(API + '/admin/samples/materials');
+        })
+        .then(r => r.json())
+        .then(mats => {
+          settings.materials = mats.map(m => m.value || m);
+          renderSettingsList('materials', settings.materials);
+          populateSelects();
+          input.value = '';
+          showToast('已添加');
+        })
+        .catch(() => showToast('添加失败'));
+    } else {
+      if (!settings[type].includes(val)) {
+        settings[type].push(val);
+        renderSettingsList(type, settings[type]);
+        populateSelects();
+        saveSettings();
+        input.value = '';
+        showToast('已添加');
+      }
+    }
+  }
+
+  function removeSetting(type, val) {
+    if (!confirm('删除 "' + val + '" 吗？')) return;
+    if (type === 'materials') {
+      fetch(API + '/admin/samples/materials/' + encodeURIComponent(val), { method: 'DELETE' })
+        .then(r => r.json())
+        .then(() => {
+          settings.materials = settings.materials.filter(v => v !== val);
+          renderSettingsList('materials', settings.materials);
+          populateSelects();
+          showToast('已删除');
+        })
+        .catch(() => showToast('删除失败'));
+    } else {
+      settings[type] = settings[type].filter(v => v !== val);
+      renderSettingsList(type, settings[type]);
+      populateSelects();
+      saveSettings();
+      showToast('已删除');
+    }
+  }
+
+  // ===== MACHINES MANAGEMENT =====
+  function renderMachinesList() {
+    const ul = document.getElementById('machines-list');
+    if (!ul) return;
+    ul.innerHTML = settings.machines.map(m => {
+      const types = Array.isArray(m.supported_types) ? m.supported_types : [];
+      const typeBadges = types.map(t => '<span style="background:#1f1f1f;color:#9ca3af;padding:2px 7px;border-radius:4px;font-size:11px;margin-left:4px;">' +
+        ({ vector: '矢量', bitmap: '位图', depth: '浮雕深度图' }[t] || t) + '</span>').join('');
+      return '<li>' +
+        '<span>' + m.label + '</span>' +
+        typeBadges +
+        '<button class="edit-btn" onclick="editMachine(\'' + m.value + '\')" style="margin-left:auto;">✎</button>' +
+        '<button class="del-btn" onclick="removeMachine(\'' + m.value + '\')">×</button>' +
+      '</li>';
+    }).join('');
+  }
+
+  function addMachine() {
+    const valueInput = document.getElementById('new-machine-value');
+    const labelInput = document.getElementById('new-machine-label');
+    const val = valueInput.value.trim();
+    const label = labelInput.value.trim() || val;
+    if (!val) return;
+    const supported_types = [];
+    if (document.getElementById('add-machine-type-vector').checked) supported_types.push('vector');
+    if (document.getElementById('add-machine-type-bitmap').checked) supported_types.push('bitmap');
+    if (document.getElementById('add-machine-type-relief').checked) supported_types.push('depth');
+    if (supported_types.length === 0) {
+      showToast('请至少选择一个图纸类型');
+      return;
+    }
+    fetch(API + '/admin/samples/machines', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: val, label: label, supported_types: supported_types })
+    })
+      .then(r => r.json())
+      .then(() => {
+        return fetch(API + '/admin/samples/machines');
+      })
+      .then(r => r.json())
+      .then(machines => {
+        settings.machines = machines;
+        renderMachinesList();
+        valueInput.value = '';
+        labelInput.value = '';
+        showToast('已添加');
+      })
+      .catch(() => showToast('添加失败'));
+  }
+
+  function editMachine(value) {
+    const m = settings.machines.find(m => m.value === value);
+    if (!m) return;
+    document.getElementById('machine-edit-value').value = value;
+    document.getElementById('machine-edit-id').value = value;
+    document.getElementById('machine-edit-label').value = m.label || '';
+    const types = Array.isArray(m.supported_types) ? m.supported_types : [];
+    document.getElementById('machine-type-vector').checked = types.includes('vector');
+    document.getElementById('machine-type-bitmap').checked = types.includes('bitmap');
+    document.getElementById('machine-type-relief').checked = types.includes('depth');
+    document.getElementById('machine-modal').classList.add('show');
+  }
+
+  function saveMachine() {
+    const value = document.getElementById('machine-edit-value').value;
+    const label = document.getElementById('machine-edit-label').value.trim();
+    const supported_types = [];
+    if (document.getElementById('machine-type-vector').checked) supported_types.push('vector');
+    if (document.getElementById('machine-type-bitmap').checked) supported_types.push('bitmap');
+    if (document.getElementById('machine-type-relief').checked) supported_types.push('depth');
+    if (supported_types.length === 0) {
+      showToast('请至少选择一个图纸类型');
+      return;
+    }
+    fetch(API + '/admin/samples/machines/' + encodeURIComponent(value), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label: label, supported_types: supported_types })
+    })
+      .then(r => r.json())
+      .then(() => {
+        return fetch(API + '/admin/samples/machines');
+      })
+      .then(r => r.json())
+      .then(machines => {
+        settings.machines = machines;
+        renderMachinesList();
+        closeModal('machine-modal');
+        showToast('已保存');
+      })
+      .catch(() => showToast('保存失败'));
+  }
+
+  function removeMachine(value) {
+    if (!confirm('删除机型 "' + value + '" 吗？')) return;
+    fetch(API + '/admin/samples/machines/' + encodeURIComponent(value), { method: 'DELETE' })
+      .then(r => r.json())
+      .then(() => {
+        settings.machines = settings.machines.filter(m => m.value !== value);
+        renderMachinesList();
+        showToast('已删除');
+      })
+      .catch(() => showToast('删除失败'));
+  }
+
+  // ===== DRAWING TYPES MANAGEMENT =====
+  function renderDrawingTypesList() {
+    const ul = document.getElementById('drawing-types-list');
+    if (!ul) return;
+    ul.innerHTML = settings.drawingTypes.map(dt => {
+      return '<li>' +
+        '<span>' + (dt.label || dt.value) + ' <span style="color:#9ca3af;font-size:12px;">(' + dt.value + ')</span></span>' +
+        '<button class="edit-btn" onclick="editDrawingType(\'' + dt.value + '\')" style="margin-left:auto;">✎</button>' +
+      '</li>';
+    }).join('');
+    if (settings.drawingTypes.length === 0) {
+      ul.innerHTML = '<li style="color:#9ca3af;font-size:13px;padding:8px 10px;">暂无图纸类型</li>';
+    }
+  }
+
+  function editDrawingType(value) {
+    const dt = settings.drawingTypes.find(d => d.value === value);
+    if (!dt) return;
+    const newLabel = prompt('修改图纸类型显示名称：', dt.label || '');
+    if (newLabel === null) return;
+    fetch(API + '/admin/samples/drawing-types/' + encodeURIComponent(value), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label: newLabel.trim() || value })
+    })
+      .then(r => r.json())
+      .then(() => {
+        return fetch(API + '/admin/samples/drawing-types');
+      })
+      .then(r => r.json())
+      .then(types => {
+        settings.drawingTypes = types;
+        renderDrawingTypesList();
+        updateTypeLabels();
+        showToast('已保存');
+      })
+      .catch(() => showToast('保存失败'));
+  }
+
+  function updateTypeLabels() {
+    refreshTypeLabels();
+    updateDrawingTypeSelects();
+  }
+
+  function updateDrawingTypeSelects() {
+    const select = document.getElementById('sample-drawing-type');
+    if (select) {
+      const current = select.value;
+      select.innerHTML = '<option value="">请选择图纸类型</option>' +
+        settings.drawingTypes.map(dt => '<option value="' + dt.value + '">' + (dt.label || dt.value) + '</option>').join('');
+      if (current && Array.from(select.options).some(o => o.value === current)) select.value = current;
+    }
+  }
+
+  // ===== POPULATE SELECTS =====
+  function populateSelects() {
+    const materialSelect = document.getElementById('sample-material');
+    const filterMaterial = document.getElementById('filter-material');
+
+    const opts = v => '<option value="' + v + '">' + v + '</option>';
+
+    if (materialSelect) {
+      materialSelect.innerHTML = '<option value="">请选择材质</option>' + settings.materials.map(opts).join('');
+    }
+
+    if (filterMaterial) {
+      filterMaterial.innerHTML = '<option value="">所有材质</option>' + settings.materials.map(opts).join('');
+    }
+
+    // Populate machine dropdowns from settings.machines
+    const sampleMachine = document.getElementById('sample-machine');
+    const filterMachine = document.getElementById('filter-sample-machine');
+    const machineOpts = m => '<option value="' + m.value + '">' + (m.label || m.value) + '</option>';
+    if (sampleMachine) {
+      sampleMachine.innerHTML = '<option value="">请选择机型</option>' + settings.machines.map(machineOpts).join('');
+    }
+    if (filterMachine) {
+      filterMachine.innerHTML = '<option value="">所有机型</option>' + settings.machines.map(machineOpts).join('');
+    }
+  }
+
+  // ===== ADMIN =====
+  function changePassword() {
+    const np = document.getElementById('new-password').value;
+    const cp = document.getElementById('confirm-password').value;
+    if (!np) { showToast('请输入新密码', 'error'); return; }
+    if (np !== cp) { showToast('两次密码不一致', 'error'); return; }
+    showToast('密码修改功能开发中...');
+  }
+
+  function setFallbackThumb(img, type) {
+    // If there's a fallback vector path, try that first before showing placeholder
+    if (img.dataset.fallback && !img.dataset.fallbackTried) {
+      img.dataset.fallbackTried = '1';
+      img.src = img.dataset.fallback;
+      return;
+    }
+    const labels = { vector: '矢量图', bitmap: 'Jarvis位图', depth: '深度图' };
+    const colors = { vector: '#dbeafe', bitmap: '#fce7f3', depth: '#fef3c7' };
+    const text = labels[type] || type;
+    const bg = colors[type] || '#f3f4f6';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect fill="' + bg + '" width="60" height="60"/><text x="30" y="36" font-size="12" fill="#9ca3af" text-anchor="middle">' + text + '</text></svg>';
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function formatDate(str) {
+    if (!str) return '-';
+    const d = new Date(str);
+    return d.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+</script>
+</body>
+</html>
