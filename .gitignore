@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 package-lock.json
 *.log
 .env
@@ -17,3 +17,13 @@ add_cols.js
 fn_body.txt
 verify_path.js
 remove-color-surface.js
+.gitignore
+Dockerfile
+Makefile
+README.md
+LICENSE
+*.ps1
+*.png
+*.svg
+*.jpg
+!public/xtool_laser_preview_v5.html

@@ -414,7 +414,7 @@ router.post('/import', (req, res) => {
         refer_power, refer_speed, refer_count, refer_density, refer_freq, refer_custom,
         refer_dot_time, refer_dpi, refer_layer_height, refer_spacing,
         image_refer, image_shallow, image_deep
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     let successCount = 0;
@@ -496,34 +496,5 @@ function parseCSV(csvString) {
 
   return samples;
 }
-
-// ===== Materials Management =====
-// GET /api/admin/samples/materials
-router.get('/materials', (req, res) => {
-  const db = getDB();
-  const rows = [];
-  const stmt = db.prepare('SELECT * FROM materials ORDER BY id');
-  while (stmt.step()) rows.push(stmt.getAsObject());
-  stmt.free();
-  res.json(rows);
-});
-
-// POST /api/admin/samples/materials
-router.post('/materials', (req, res) => {
-  const db = getDB();
-  const { value, label } = req.body;
-  if (!value) return res.status(400).json({ error: 'value is required' });
-  db.run('INSERT OR IGNORE INTO materials (value, label) VALUES (?, ?)', [value, label || value]);
-  saveDB();
-  res.json({ success: true });
-});
-
-// DELETE /api/admin/samples/materials/:value
-router.delete('/materials/:value', (req, res) => {
-  const db = getDB();
-  db.run('DELETE FROM materials WHERE value = ?', [req.params.value]);
-  saveDB();
-  res.json({ success: true });
-});
 
 module.exports = router;

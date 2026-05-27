@@ -6,7 +6,7 @@ const https = require('https');
 const router = express.Router();
 
 // MiniMax API Key
-const MINIMAX_API_KEY = 'sk-cp-xiqeucY7BBVw8eFqaevgoqOut7IRXg4O64xev9UxstZCMDmR9YH4s3KpJrZzvY48N_66mmwwqJDN-WzXS9kjK3_0fGMtaScz8R3ZGyL0TS3wxXmwT0yry54';
+const MINIMAX_API_KEY = process.env.MINIMAX_API_KEY || '';
 
 // 文件上传配置
 const uploadDir = path.join(__dirname, '../public/uploads/ai_recognize');
@@ -60,7 +60,6 @@ function callMinimax(imageBuffer, mimeType) {
       let d = '';
       res.on('data', c => d += c);
       res.on('end', () => {
-        rawResponse = d.substring(0, 500);
         console.log('[AI recognize] MiniMax response length:', d.length, 'status implicit');
         try {
           const json = JSON.parse(d);

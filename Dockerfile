@@ -1,6 +1,12 @@
-FROM golang:1.18.1-alpine
+FROM node:18-alpine
 
-ENV GO111MODULE=on
-ENV GOPROXY=https://goproxy.cn,direct
-ENV GOPRIVATE=*.gitlab.com,git.makeblock.com
-ENV GOSUMDB=off
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install --production
+
+COPY . .
+
+EXPOSE 8080
+
+CMD ["node", "server/index.js"]
