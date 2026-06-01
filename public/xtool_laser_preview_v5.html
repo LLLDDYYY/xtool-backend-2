@@ -1018,31 +1018,13 @@
       const aiDrawingBox = document.getElementById('aiDrawingBox');
       aiDrawingBox.innerHTML = '<span class="panel-placeholder">上传中，请稍候…</span>';
 
-      const formData = new FormData();
-      formData.append('file', file);
-
-      fetch(`/api/drawings/upload/${apiType}`, { method: 'POST', body: formData })
-        .then(r => {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        })
-        .then(data => {
-          if (data.success) {
-            const imgPath = '/public' + data.filepath;
-            aiDrawingBox.innerHTML = `<img src="${imgPath}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />`;
-            currentDrawing = { id: data.id, filepath: data.filepath, filename: data.filename, type: apiType };
-            drawingSource = 'user';
-            aiDrawingsList = []; // user uploaded, clear AI list
-            aiDrawingsIndex = 0;
-            updateDrawingUI();
-          } else {
-            aiDrawingBox.innerHTML = '<span class="panel-placeholder">上传失败，请重试</span>';
-          }
-        })
-        .catch(err => {
-          console.error('Upload error:', err);
-          aiDrawingBox.innerHTML = '<span class="panel-placeholder">上传失败，请重试</span>';
-        });
+      const objectUrl = URL.createObjectURL(file);
+      aiDrawingBox.innerHTML = `<img src="${objectUrl}" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />`;
+      currentDrawing = { filepath: objectUrl, filename: file.name, type: apiType };
+      drawingSource = 'user';
+      aiDrawingsList = []; // user uploaded, clear AI list
+      aiDrawingsIndex = 0;
+      updateDrawingUI();
     }
 
     function updateDrawingUI() {
@@ -1105,7 +1087,7 @@
       try {
         const [productImg, drawingImg, refImg] = await Promise.all([
           loadImageElement(previewImg.src),
-          loadImageElement('/public' + currentDrawing.filepath),
+          loadImageElement(currentDrawing.filepath),
           loadSampleRefImage(currentEffectType || 'ref')
         ]);
 
@@ -1490,7 +1472,7 @@
           const pCtx = prodLayer.getContext('2d');
           pCtx.drawImage(productImg, 0, 0, B_CW, B_CH);
 
-          // --- Reference layer: tiled only within drawing bounds (clipped) ---
+          // Reference layer: scale up 4x then draw into clip (minimizes scale artifacts)
           const refLayer = document.createElement('canvas');
           refLayer.width = B_CW;
           refLayer.height = B_CH;
@@ -1498,11 +1480,16 @@
           rCtx.save();
           rCtx.rect(dx, dy, drawW2, drawH2);
           rCtx.clip();
-          for (let ry = dy; ry < dy + drawH2; ry += refH) {
-            for (let rx = dx; rx < dx + drawW2; rx += refW) {
-              rCtx.drawImage(refImg, rx, ry, refW, refH);
-            }
-          }
+          const refScaledW = drawW2 * 4;
+          const refScaledH = drawH2 * 4;
+          const refScaled = document.createElement('canvas');
+          refScaled.width = refScaledW;
+          refScaled.height = refScaledH;
+          const rsCtx = refScaled.getContext('2d');
+          rsCtx.imageSmoothingEnabled = false;
+          rsCtx.drawImage(refImg, 0, 0, refScaledW, refScaledH);
+          rCtx.imageSmoothingEnabled = false;
+          rCtx.drawImage(refScaled, dx, dy, drawW2, drawH2);
           rCtx.restore();
           const refData = rCtx.getImageData(0, 0, B_CW, B_CH);
           const refPx = refData.data;
@@ -1544,7 +1531,7 @@
           const diffuse = 0.7;
           const specPow = 32;
           const specInt = 0.15;
-          const brightnessMap = { normal: 2.0, shallow: 0.8, deep: 2.6 };
+          const brightnessMap = { normal: 3, shallow: 1.8, deep: 3.6 };
           const bk = brightnessMap[currentEffectType] || 1;
 
           const outCanvas = document.createElement('canvas');
@@ -1728,28 +1715,30 @@
         const drawData = dctx.getImageData(0, 0, V_CW, V_CH);
         const drPx = drawData.data;
 
-        // Reference texture: tiled within the drawing box only, then masked by drawing shape
+        // Reference texture: scale up 4x then draw into clip (minimizes scale artifacts)
         const refMasked = document.createElement('canvas');
         refMasked.width = V_CW;
         refMasked.height = V_CH;
         const mctx = refMasked.getContext('2d');
-        // Clip to drawing rectangle
         mctx.save();
         mctx.beginPath();
         mctx.rect(dx, dy, drawW2, drawH2);
         mctx.clip();
-        // Tile ref ONLY within the drawing box bounds (dx,dy,w2,h2), clipped
-        for (let ry = dy; ry < dy + drawH2; ry += refH) {
-          for (let rx = dx; rx < dx + drawW2; rx += refW) {
-            mctx.drawImage(refImg, rx, ry, refW, refH);
-          }
-        }
-        // Mask with drawing shape: only where drawing is non-transparent survives
+        const refScaledW = drawW2 * 4;
+        const refScaledH = drawH2 * 4;
+        const refScaled = document.createElement('canvas');
+        refScaled.width = refScaledW;
+        refScaled.height = refScaledH;
+        const rsCtx = refScaled.getContext('2d');
+        rsCtx.imageSmoothingEnabled = false;
+        rsCtx.drawImage(refImg, 0, 0, refScaledW, refScaledH);
+        mctx.imageSmoothingEnabled = false;
+        mctx.drawImage(refScaled, dx, dy, drawW2, drawH2);
         mctx.globalCompositeOperation = 'destination-in';
         mctx.drawImage(drawLayer, 0, 0);
         mctx.restore();
 
-        const bvMap = { normal: 1, shallow: 1.2, deep: 0.5 };
+        const bvMap = { normal: 0.8, shallow: 1, deep: 0.5 };
         const bk = bvMap[currentEffectType] || 1;
 
         // Sobel gradient from drawing
